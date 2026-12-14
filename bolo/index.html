@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bolo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Bolo</title>
+<meta name="claude:search" content="Bolo is a conversation-based language learning app for Hindi, Spanish, French, Japanese and Korean. You learn, build, type and speak everyday replies, with a toggle for special letters.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Pixelify+Sans:wght@700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* layout: one column: header, settings, scene picker, practice card */
+:root{--bg:#eef5f3;--card:#ffffff;--fg:#142a2b;--dim:#527071;--line:#c5dcd8;--accent:#0b7a72;--on:#ffffff;--r:14px;--display:Fredoka,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d1f;--card:#17292b;--fg:#e6f4f2;--dim:#93b3b1;--line:#2d4749;--accent:#4fd1c5;--on:#06211f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1d1f;--card:#17292b;--fg:#e6f4f2;--dim:#93b3b1;--line:#2d4749;--accent:#4fd1c5;--on:#06211f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font:700 34px/1.1 var(--display);margin:0;color:var(--accent)}
+h2{font:700 18px var(--display);margin:0}
+p{margin:0}.dim{color:var(--dim);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:700 15px Nunito,system-ui,sans-serif;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:8px 12px}
+button{cursor:pointer}button[aria-pressed=true],button.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input{width:100%;font-weight:400}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+.big{font-size:24px;font-weight:800;overflow-wrap:anywhere}
+.you{border-top:2px dashed var(--line);padding-top:12px}
+progress{width:100%;accent-color:var(--accent);height:10px}
+:root:root[data-skin=midnight]{--bg:#0b0d17;--card:#161a2b;--fg:#eef0ff;--dim:#9aa0c3;--line:#2a3050;--accent:#8b7bff;--on:#0b0d17;color-scheme:dark}
+:root:root[data-skin=daylight]{--bg:#f5f6fa;--card:#ffffff;--fg:#171a2b;--dim:#5d637e;--line:#dfe2ee;--accent:#3f51d9;--on:#ffffff;color-scheme:light}
+:root:root[data-skin=ocean]{--bg:#06202b;--card:#0e3040;--fg:#e4f7fb;--dim:#8fbac8;--line:#1d4a5e;--accent:#38c7e0;--on:#04181f;color-scheme:dark}
+:root:root[data-skin=sunset]{--bg:#fff5ef;--card:#ffffff;--fg:#34161b;--dim:#855a5f;--line:#f2d8cd;--accent:#c2412d;--on:#ffffff;color-scheme:light}
+:root:root[data-skin=pixel]{--bg:#1a0f24;--card:#2a1a38;--fg:#fbeaf5;--dim:#b89ac4;--line:#4d3263;--accent:#ff6fae;--on:#2a0a1b;color-scheme:dark}
+:root[data-skin=pixel]{--r:2px;--display:'Pixelify Sans',monospace}
+.card{border-width:1px;box-shadow:0 10px 30px #0000001a}
+button,select,input{border-width:1px}button{transition:transform .1s}button:active{transform:scale(.97)}
+button.go{padding:13px 18px}
+main{padding-bottom:96px}
+header{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:calc(var(--r) * .9);background:var(--accent);color:var(--on);display:grid;place-items:center;font:700 26px var(--display);flex:none}
+header h1{font-size:28px}
+nav{position:fixed;font-size:13px;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:170px}
+[hidden]{display:none!important}
+.view{display:flex;flex-direction:column;gap:16px}
+.lesson{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:14px 16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats .card{gap:0;padding:14px}
+.fb{font-weight:800;padding:12px;border-radius:var(--r);border:2px solid}
+.yes{color:#22a55b}.no{color:#e0525c}.slot{min-height:52px;border-bottom:2px dashed var(--line);padding-bottom:6px}
+button:disabled{opacity:.45;cursor:default}
+:root:root[data-skin=lily]{--bg:#ffe4ef;--card:#fff8fb;--fg:#4a1832;--dim:#8d4a6b;--line:#f5b5cf;--accent:#c9246c;--on:#ffffff;color-scheme:light}
+:root[data-skin=lily]{--r:18px;--display:'Pixelify Sans',monospace}
+.art{justify-content:space-between}.item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bub{padding:10px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);max-width:85%}
+.bub.me{align-self:flex-end;background:var(--accent);color:var(--on)}.bub.them{align-self:flex-start}
+nav{gap:4px!important;padding-inline:8px!important}nav button{padding-inline:2px;font-size:13px}
+.bub p{margin-bottom:6px}.bub.me button{color:var(--fg)}
+#menu{position:fixed;inset:0;z-index:30;overflow:auto;display:flex;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px;background:linear-gradient(160deg,#0b1030,#155e75,#4338ca,#be5a38,#0b1030);background-size:400% 400%;animation:cycle 24s ease infinite}
+:root[data-mine] #menu{background-image:linear-gradient(160deg,#ffd1e3,#fff0f6,#f7b2d4,#e6d0ff,#ffd9c7,#ffd1e3)}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.float{position:absolute;animation:bob 6s ease-in-out infinite;font:800 22px Nunito,sans-serif;color:#ffffffa0}
+.mbox{position:relative;margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center;color:#fff}
+:root[data-mine] .mbox{color:#4a1832}
+.mbox h1{font:700 54px/1.1 'Pixelify Sans',var(--display);color:inherit}
+.mbox .art{justify-content:center}
+.mbox button:not(.swatch),.mbox input{background:#fff;color:#1a1a33;border-color:#ffffff;padding:14px;border-radius:999px}
+.mbox button.go{background:#4fd1c5;border-color:#4fd1c5;color:#06211f}
+:root[data-mine] .mbox button{border-color:#f5b5cf;color:#4a1832}
+:root[data-mine] .mbox button.go{background:#c9246c;border-color:#c9246c;color:#fff}
+@keyframes cycle{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#menu,.float{animation:none}}
+.who{display:flex;align-items:center;justify-content:center;gap:12px}
+#home>.who{justify-content:flex-start;background:none;border:0;padding:0;text-align:left}
+.pick{padding:8px;line-height:0}.pick[aria-pressed=true]{outline:3px solid var(--accent)}
+.badge{border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.mbox>span,.mbox>img{align-self:center}.mbox .row{justify-content:center}
+:root:root[data-skin=shadow]{--bg:#0c0c0f;--card:#17171c;--fg:#f2f2f4;--dim:#9a9aa6;--line:#33333d;--accent:#ff4d3d;--on:#140303;--r:4px;color-scheme:dark}
+.swatch{width:34px;height:34px;padding:0;border-radius:50%}.swatch[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+.mbox .chip[aria-pressed=true]{background:#1a1a33!important;color:#fff!important}
+.mbox .dim{color:inherit}.chip{padding:6px 10px;font-size:13px}.mbox>.view>canvas{align-self:center}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:50;margin:auto;max-width:520px;background:var(--fg);color:var(--bg);padding:12px 14px;border-radius:var(--r);font-size:14px}
+.map{display:flex;flex-direction:column;gap:14px}.area{text-align:center;margin-top:8px}
+.stop{display:flex;flex-direction:column;align-items:center;gap:4px;width:56%;margin-left:calc(var(--x) * 44%);text-align:center;font-weight:700;font-size:14px}
+.bloom{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;padding:0}.bloom.current{border:4px solid var(--accent);animation:bob 3s ease-in-out infinite}
+.voice{gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}summary{font-weight:800;cursor:pointer;padding:6px 0}
+@media (prefers-reduced-motion:reduce){.bloom.current{animation:none}}
+</style>
+<main>
+<header><img class="logo" src="apple-touch-icon.png" alt=""><div><h1>Bolo</h1><p class="dim">Learn replies you'll use every day, then say them out loud.</p></div></header>
+<div class="view" id="setup" hidden></div>
+<div class="view" id="home" hidden></div>
+<div class="view" id="practice" hidden>
+<div><progress id="bar" max="1" value="0"></progress><p class="dim" id="level"></p></div>
+<div class="row" id="scenes"></div>
+<div class="row" id="modes"></div>
+<section class="card" id="card" aria-live="polite"></section>
+</div>
+<div class="view" id="lesson" hidden></div>
+<div class="view" id="me" hidden><section class="card"><h2>Your profile</h2><div id="profile" class="view"></div><h2>Word forms and letters</h2><div class="row" id="settings"></div></section></div>
+</main>
+<nav id="nav" hidden></nav>
+<script>
+if(false)document.documentElement.setAttribute("data-mine","");
+const LANGS=[{"name": "Hindi", "code": "hi-IN", "scenes": [["Saying hi", [["नमस्ते! कैसे हो?", "Namaste! Kaise ho?", "Hi! How are you?", "मैं ठीक हूँ, और तुम?", "Main theek hoon, aur tum?", "I'm good, and you?"], ["क्या चल रहा है?", "Kya chal raha hai?", "What's going on?", "कुछ खास नहीं।", "Kuch khaas nahi.", "Nothing much."], ["तुम्हारा नाम क्या है?", "Tumhara naam kya hai?", "What's your name?", "मेरा नाम {name} है।", "Mera naam {name} hai.", "My name is {name}."], ["तुम हिंदी बोलते हो?", "Tum Hindi bolte ho?", "Do you speak Hindi?", "थोड़ी थोड़ी, मैं सीख [रहा/रही] हूँ।", "Thodi thodi, main seekh [raha/rahi] hoon.", "A little, I'm learning."]]], ["Food", [["खाना खाया?", "Khana khaya?", "Did you eat?", "अभी नहीं।", "Abhi nahi.", "Not yet."], ["क्या खाओगे?", "Kya khaoge?", "What will you eat?", "जो तुम खाओ।", "Jo tum khao.", "Whatever you're having."], ["चाय पियोगे?", "Chai piyoge?", "Will you have tea?", "हाँ, ज़रूर।", "Haan, zaroor.", "Yes, sure."], ["खाना कैसा है?", "Khana kaisa hai?", "How's the food?", "बहुत अच्छा है!", "Bahut accha hai!", "It's really good!"]]], ["Making plans", [["आज शाम को क्या कर रहे हो?", "Aaj shaam ko kya kar rahe ho?", "What are you doing this evening?", "मैं खाली हूँ।", "Main khaali hoon.", "I'm free."], ["बाहर चलें?", "Bahar chalein?", "Shall we go out?", "हाँ, कहाँ चलें?", "Haan, kahan chalein?", "Yes, where should we go?"], ["कितने बजे?", "Kitne baje?", "What time?", "सात बजे ठीक है?", "Saat baje theek hai?", "Is seven okay?"], ["तुम कहाँ हो?", "Tum kahan ho?", "Where are you?", "मैं रास्ते में हूँ।", "Main raaste mein hoon.", "I'm on the way."]]], ["Getting unstuck", [["समझ आया?", "Samajh aaya?", "Did you understand?", "नहीं, मुझे समझ नहीं आया।", "Nahi, mujhe samajh nahi aaya.", "No, I didn't understand."], ["मैं फिर से बोलूँ?", "Main phir se boloon?", "Should I say it again?", "हाँ, धीरे बोलो।", "Haan, dheere bolo.", "Yes, speak slowly."], ["और कुछ?", "Aur kuch?", "Anything else?", "इसे हिंदी में क्या कहते हैं?", "Ise Hindi mein kya kehte hain?", "What is this called in Hindi?"]]]]}, {"name": "Spanish", "code": "es-ES", "scenes": [["Saying hi", [["¡Hola! ¿Cómo estás?", "", "Hi! How are you?", "Estoy bien, ¿y tú?", "", "I'm good, and you?"], ["¿Qué tal tu día?", "", "How's your day?", "Muy bien, pero estoy [cansado/cansada].", "", "Very good, but I'm tired."], ["¿Cómo te llamas?", "", "What's your name?", "Me llamo {name}.", "", "My name is Alex."]]], ["Food", [["¿Ya comiste?", "", "Did you eat already?", "Todavía no.", "", "Not yet."], ["¿Qué quieres comer?", "", "What do you want to eat?", "Lo que tú quieras.", "", "Whatever you want."], ["¿Cómo está la comida?", "", "How's the food?", "¡Está muy rica!", "", "It's delicious!"]]], ["Making plans", [["¿Qué haces esta noche?", "", "What are you doing tonight?", "Estoy libre.", "", "I'm free."], ["¿Salimos?", "", "Shall we go out?", "Sí, ¿adónde vamos?", "", "Yes, where are we going?"], ["¿Dónde estás?", "", "Where are you?", "Estoy en camino.", "", "I'm on the way."]]], ["Getting unstuck", [["¿Entiendes?", "", "Do you understand?", "No, no entiendo.", "", "No, I don't understand."], ["¿Lo repito?", "", "Should I repeat it?", "Sí, más despacio, por favor.", "", "Yes, slower, please."]]]]}, {"name": "French", "code": "fr-FR", "scenes": [["Saying hi", [["Salut ! Ça va ?", "", "Hi! How's it going?", "Ça va bien, et toi ?", "", "Good, and you?"], ["Comment s'est passée ta journée ?", "", "How was your day?", "Bien, mais je suis [fatigué/fatiguée].", "", "Good, but I'm tired."], ["Comment tu t'appelles ?", "", "What's your name?", "Je m'appelle {name}.", "", "My name is Alex."]]], ["Food", [["Tu as mangé ?", "", "Did you eat?", "Pas encore.", "", "Not yet."], ["Qu'est-ce que tu veux manger ?", "", "What do you want to eat?", "Comme tu veux.", "", "Whatever you like."], ["C'est comment ?", "", "How is it?", "C'est très bon !", "", "It's really good!"]]], ["Making plans", [["Tu fais quoi ce soir ?", "", "What are you doing tonight?", "Je suis libre.", "", "I'm free."], ["On sort ?", "", "Shall we go out?", "Oui, on va où ?", "", "Yes, where are we going?"], ["Tu es où ?", "", "Where are you?", "J'arrive.", "", "I'm coming."]]], ["Getting unstuck", [["Tu comprends ?", "", "Do you understand?", "Non, je ne comprends pas.", "", "No, I don't understand."], ["Je répète ?", "", "Should I repeat?", "Oui, plus lentement, s'il te plaît.", "", "Yes, slower, please."]]]]}, {"name": "Japanese", "code": "ja-JP", "scenes": [["Saying hi", [["元気？", "Genki?", "How are you?", "元気だよ。そっちは？", "Genki da yo. Socchi wa?", "I'm good. You?"], ["今日はどうだった？", "Kyou wa dou datta?", "How was today?", "よかったけど、疲れた。", "Yokatta kedo, tsukareta.", "Good, but I'm tired."], ["名前は？", "Namae wa?", "Your name?", "{name}です。", "{name} desu.", "I'm {name}."]]], ["Food", [["もう食べた？", "Mou tabeta?", "Did you eat already?", "まだだよ。", "Mada da yo.", "Not yet."], ["何が食べたい？", "Nani ga tabetai?", "What do you want to eat?", "何でもいいよ。", "Nandemo ii yo.", "Anything is fine."], ["味はどう？", "Aji wa dou?", "How does it taste?", "すごくおいしい！", "Sugoku oishii!", "Really delicious!"]]], ["Making plans", [["今夜ひま？", "Konya hima?", "Free tonight?", "うん、ひまだよ。", "Un, hima da yo.", "Yes, I'm free."], ["出かけない？", "Dekakenai?", "Want to go out?", "いいね、どこ行く？", "Ii ne, doko iku?", "Sounds good, where to?"], ["今どこ？", "Ima doko?", "Where are you now?", "今向かってる。", "Ima mukatteru.", "I'm on my way."]]], ["Getting unstuck", [["わかった？", "Wakatta?", "Did you get it?", "ううん、わからない。", "Uun, wakaranai.", "No, I don't understand."], ["もう一回言う？", "Mou ikkai iu?", "Say it again?", "うん、ゆっくりお願い。", "Un, yukkuri onegai.", "Yes, slowly please."]]]]}, {"name": "Korean", "code": "ko-KR", "scenes": [["Saying hi", [["잘 지냈어?", "Jal jinaesseo?", "How have you been?", "응, 잘 지냈어. 너는?", "Eung, jal jinaesseo. Neoneun?", "Yeah, good. You?"], ["오늘 어땠어?", "Oneul eottaesseo?", "How was today?", "좋았는데 피곤해.", "Joanneunde pigonhae.", "Good, but I'm tired."], ["이름이 뭐야?", "Ireumi mwoya?", "What's your name?", "내 이름은 {name}.", "Nae ireumeun {name}.", "I'm {name}."]]], ["Food", [["밥 먹었어?", "Bap meogeosseo?", "Did you eat?", "아직 안 먹었어.", "Ajik an meogeosseo.", "Not yet."], ["뭐 먹고 싶어?", "Mwo meokgo sipeo?", "What do you want to eat?", "아무거나 좋아.", "Amugeona joa.", "Anything is good."], ["맛이 어때?", "Masi eottae?", "How's it taste?", "진짜 맛있어!", "Jinjja masisseo!", "It's really good!"]]], ["Making plans", [["오늘 밤에 뭐 해?", "Oneul bame mwo hae?", "What are you doing tonight?", "시간 있어.", "Sigan isseo.", "I'm free."], ["나갈래?", "Nagallae?", "Want to go out?", "좋아, 어디 갈까?", "Joa, eodi galkka?", "Sure, where to?"], ["지금 어디야?", "Jigeum eodiya?", "Where are you now?", "가는 중이야.", "Ganeun jungiya.", "I'm on my way."]]], ["Getting unstuck", [["알겠어?", "Algesseo?", "Got it?", "아니, 모르겠어.", "Ani, moreugesseo.", "No, I don't get it."], ["다시 말할까?", "Dasi malhalkka?", "Say it again?", "응, 천천히 말해 줘.", "Eung, cheoncheonhi malhae jwo.", "Yes, say it slowly."]]]]}], MINE=false, KEY="bolo-v1";
+let S={lang:0,scene:0,mode:"Learn",special:false,fem:false,known:{},notes:[],done:{},name:"",goal:10,why:"",skin:"auto",days:{}};
+let tab="home",step=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let i=0,queue=[];
+const $=id=>document.getElementById(id);
+function el(tag,text,props){const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props||{});return e}
+const L=()=>LANGS[S.lang];
+const form=t=>t.replace(/\{name\}/g,()=>S.name||"Alex").replace(/\[([^\/]*)\/([^\]]*)\]/g,(_,m,f)=>S.fem?f:m);
+const plain=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").normalize("NFC").replace(/[¿¡]/g,"").replace(/œ/g,"oe");
+// l = [theirNative,theirRoman,theirEn,yourNative,yourRoman,yourEn]
+const show=(l,o)=>{const n=form(l[o]),r=form(l[o+1]);return S.special?n:(r||plain(n))};
+const norm=t=>plain(t.toLowerCase()).replace(/[.,!?。、？！।'’\-]/g,"").replace(/\s+/g," ").trim();
+const loose=t=>norm(t).replace(/aa/g,"a").replace(/ee/g,"i").replace(/oo/g,"u").replace(/nahin/g,"nahi").replace(/ /g,"");
+const all=()=>L().scenes.flatMap((s,a)=>s[1].map((l,b)=>({l,id:L().name+"|"+s[0]+"|"+b})));
+function lines(){if(S.scene<0)return queue;const s=L().scenes[S.scene];return s[1].map((l,b)=>({l,id:L().name+"|"+s[0]+"|"+b}))}
+function say(text){try{const u=new SpeechSynthesisUtterance(text);u.lang=L().code;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function mark(id,ok){if(ok)tick();S.known[id]=ok?Math.min(3,(S.known[id]||0)+1):0;save();progress()}
+function progress(){const a=all(),n=a.filter(x=>(S.known[x.id]||0)>=2).length,p=n/a.length;$("bar").value=p;
+$("level").textContent=(p<.25?"Level 1: Survive":p<.6?"Level 2: Small talk":p<1?"Level 3: Hold a chat":"Starter set mastered")+" · "+n+" of "+a.length+" replies solid"}
+function btn(text,fn,on,cls){const b=el("button",text,{type:"button",onclick:fn,className:cls||""});if(on!=null)b.setAttribute("aria-pressed",on);return b}
+function go(){i=0;save();draw()}
+function chrome(){
+ const s=$("settings");s.textContent="";
+ if(LANGS.length>1){const sel=el("select",null,{id:"lang",ariaLabel:"Language",onchange:e=>{S.lang=+e.target.value;S.scene=0;go()}});LANGS.forEach((l,n)=>sel.append(el("option",l.name,{value:n,selected:n===S.lang})));s.append(sel)}
+ s.append(btn("Special letters: "+(S.special?"on":"off"),()=>{S.special=!S.special;save();draw()},S.special),
+          btn("My word forms: "+(S.fem?"feminine":"masculine"),()=>{S.fem=!S.fem;save();draw()}));
+ const sc=$("scenes");sc.textContent="";
+ L().scenes.forEach((x,n)=>sc.append(btn(x[0],()=>{S.scene=n;go()},n===S.scene)));
+ const weak=all().filter(x=>S.known[x.id]===0);
+ sc.append(btn("Review misses ("+weak.length+")",()=>{if(!weak.length)return;queue=weak;S.scene=-1;go()},S.scene===-1));
+ const m=$("modes");m.textContent="";
+ ["Learn","Build","Type","Speak"].forEach((x,n)=>m.append(btn((n+1)+". "+x,()=>{S.mode=x;go()},x===S.mode)));
+}
+function draw(){
+ if(S.scene<0&&!queue.length)S.scene=0;
+ render();chrome();progress();
+ const c=$("card");c.textContent="";const set=lines();
+ if(i>=set.length){c.append(el("h2","Scene finished"),el("p",S.mode==="Speak"?"Now try it for real with someone who speaks "+L().name+".":"Move to the next step when this one feels easy."));
+  const nx={Learn:"Build",Build:"Type",Type:"Speak"}[S.mode];
+  c.append(btn(nx?"Next: "+nx:"Start over",()=>{S.mode=nx||"Learn";go()},null,"go"));return}
+ const {l,id}=set[i];const next=()=>{i++;draw()};
+ c.append(el("p",(i+1)+" / "+set.length+" · they say",{className:"dim"}),el("p",show(l,0),{className:"big"}));
+ if(S.mode==="Learn"||S.mode==="Build")c.append(el("p",form(l[2]),{className:"dim"}));
+ c.append(btn("Hear it",()=>say(form(l[0]))));
+ const you=el("div",null,{className:"you card-in"});you.style.display="flex";you.style.flexDirection="column";you.style.gap="10px";c.append(you);
+ const fb=el("p","");
+ const answer=()=>[el("p",show(l,3),{className:"big"}),el("p",form(l[5]),{className:"dim"}),btn("Hear reply",()=>say(form(l[3])))];
+ if(S.mode==="Learn"){you.append(el("p","You reply",{className:"dim"}),...answer(),btn("Got it",()=>{tick();save();next()},null,"go"))}
+ if(S.mode==="Build"){you.append(el("p","Tap the words in order: "+form(l[5])));
+  const words=show(l,3).split(" "),picked=[],out=el("p","",{className:"big"}),pool=el("div",null,{className:"row"});
+  words.map((w,n)=>[w,n]).sort(()=>Math.random()-.5).forEach(([w])=>{const b=btn(w,()=>{picked.push(w);b.disabled=true;b.style.opacity=.3;out.textContent=picked.join(" ");
+    if(picked.length===words.length){const ok=picked.join(" ")===words.join(" ");mark(id,ok);fb.textContent=ok?"Correct.":"Not quite. It's: "+words.join(" ");you.append(btn("Continue",next,null,"go"))}});pool.append(b)});
+  you.append(out,pool,fb)}
+ if(S.mode==="Type"){const inp=el("input",null,{id:"ans",autocomplete:"off",placeholder:"Type your reply"});
+  const f=el("form");const sub=el("button","Check",{className:"go"});f.append(inp,sub);f.style.display="grid";f.style.gap="8px";
+  f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;sub.disabled=true;
+   const ok=[form(l[3]),form(l[4])||plain(form(l[3]))].some(t=>loose(t)===loose(inp.value));mark(id,ok);
+   fb.textContent=ok?"Correct.":"Compare yours with this:";you.append(...(ok?[]:answer()),btn("Continue",next,null,"go"))};
+  you.append(el("p","Reply: "+form(l[5])),f,fb)}
+ if(S.mode==="Speak"){you.append(el("p","Answer out loud. No peeking."));
+  const r=btn("Show a good reply",()=>{r.remove();const row=el("div",null,{className:"row"});row.append(btn("I said it",()=>{mark(id,true);next()},null,"go"),btn("Missed it",()=>{mark(id,false);next()}));you.append(...answer(),row)},null,"go");you.append(r)}
+}
+function extra(){
+ const x=$("home");if(!MINE)return;
+ const box=el("section",null,{className:"card"});x.append(box);
+ const missions=["Ask her about her day in Hindi.","Ask what she ate, then answer the same question.","Make a plan for the evening without using English.","Tell her she looks nice, in Hindi.","Ask her to teach you one phrase her family says."];
+ const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+ box.append(el("h2","Today's mission"),el("p",missions[day%missions.length]),btn(S.done[day]?"Done today":"I did it",()=>{S.done[day]=1;save();home()},!!S.done[day]),el("p","Missions done: "+Object.keys(S.done).length,{className:"dim"}),el("h2","Ask her"));
+ const f=el("form"),inp=el("input",null,{id:"note",placeholder:"Something you want to learn to say"});f.append(inp);
+ f.onsubmit=e=>{e.preventDefault();if(inp.value.trim()){S.notes.push(inp.value.trim());save();home()}};
+ box.append(f,el("p","Press Enter to save.",{className:"dim"}));
+ S.notes.forEach((n,k)=>{const r=el("div",null,{className:"row"});r.append(el("span",n),btn("Remove",()=>{S.notes.splice(k,1);save();home()}));box.append(r)});
+}
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function tick(){S.days[today()]=(S.days[today()]||0)+1}
+function streak(){let d=today(),n=0;if(!S.days[d])d--;while(S.days[d]){n++;d--}return n}
+const SKINS=["auto","midnight","daylight","ocean","sunset","pixel"];
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const skin=()=>{const r=document.documentElement;S.skin==="auto"?r.removeAttribute("data-skin"):r.setAttribute("data-skin",S.skin)};
+const WHY={"Partner or family":"Saying hi","Travel":"Getting unstuck","School or work":"Making plans","Just for fun":"Food"};
+const order=()=>{const first=MINE&&S.why==="Partner or family"?"How was your day":WHY[S.why];return L().scenes.map((s,n)=>[s,n]).sort((a,b)=>(b[0][0]===first)-(a[0][0]===first))};
+function themes(after){const r=el("div",null,{className:"row"});SKINS.forEach(k=>r.append(btn(cap(k),()=>{S.skin=k;save();skin();after()},S.skin===k)));return r}
+function setup(){
+ const x=$("setup");x.textContent="";const c=el("section",null,{className:"card"});x.append(c);
+ const steps=["name",...(LANGS.length>1?["lang"]:[]),"why","goal","skin"],k=steps[step];
+ const nx=()=>{if(step<steps.length-1){step++;setup()}else{S.onboarded=true;S.scene=order()[0][1];tab="home";save();draw()}};
+ const pr=el("progress",null,{max:steps.length,value:step+1});c.append(pr);
+ const pick=(title,opts,cur,set)=>{c.append(el("h2",title));opts.forEach(([t,v])=>c.append(btn(t,()=>{set(v);save();nx()},cur===v)))};
+ if(k==="name"){const f=el("form",null,{className:"view"}),inp=el("input",null,{id:"name",value:S.name||(MINE?"Drew":""),maxLength:24,required:true,placeholder:"Your name"});
+  f.append(el("h2","What should we call you?"),inp,el("button","Continue",{className:"go"}));f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;S.name=inp.value.trim();save();nx()};c.append(f)}
+ if(k==="lang")pick("Hi "+S.name+". What do you want to speak?",LANGS.map((l,n)=>[l.name,n]),S.lang,v=>S.lang=v);
+ if(k==="why")pick("Why are you learning?",Object.keys(WHY).map(w=>[w,w]),S.why,v=>S.why=v);
+ if(k==="goal")pick("Pick a daily goal",[["Light: 5 replies",5],["Steady: 10 replies",10],["Serious: 20 replies",20]],S.goal,v=>S.goal=v);
+ if(k==="skin")c.append(el("h2","Choose your look"),themes(setup),btn("Start learning",nx,null,"go"));
+ if(step)c.append(btn("Back",()=>{step--;setup()}));
+}
+function home(){
+ const x=$("home");x.textContent="";const h=new Date().getHours(),n=S.days[today()]||0;
+ x.append(el("h2",(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", "+S.name));
+ const st=el("div",null,{className:"stats"});[[streak(),"day streak"],[n+" / "+S.goal,n>=S.goal?"goal reached":"replies today"]].forEach(([v,t])=>{const c=el("div",null,{className:"card"});c.append(el("p",v,{className:"big"}),el("p",t,{className:"dim"}));st.append(c)});x.append(st);
+ const open=m=>{S.scene=m;S.mode="Learn";tab="practice";go()};
+ x.append(btn("Start today's lesson",()=>{const o=order(),t=o.find(([s])=>s[1].some((_,b)=>(S.known[L().name+"|"+s[0]+"|"+b]||0)<2))||o[0];open(t[1])},null,"go"),el("h2",L().name+" lessons"));
+ order().forEach(([s,m])=>{const done=s[1].filter((_,b)=>(S.known[L().name+"|"+s[0]+"|"+b]||0)>=2).length;const b=btn("",()=>open(m),null,"lesson");b.append(el("span",s[0]),el("span",done+"/"+s[1].length,{className:"dim"}));x.append(b)});
+ extra();
+}
+function profile(){
+ const x=$("profile");x.textContent="";
+ const inp=el("input",null,{id:"rename",value:S.name,maxLength:24,ariaLabel:"Your name",onchange:e=>{S.name=e.target.value.trim()||S.name;save()}});
+ x.append(inp,el("p","Theme",{className:"dim"}),themes(profile),btn("Run setup again",()=>{step=0;S.onboarded=false;save();draw()}));
+}
+function render(){
+ skin();const on=S.onboarded;
+ $("setup").hidden=!!on;$("nav").hidden=!on||tab==="lesson";$("lesson").hidden=!on||tab!=="lesson";["home","practice","me"].forEach(v=>$(v).hidden=!on||tab!==v);
+ const nv=$("nav");nv.textContent="";[["home","Learn"],["practice","Chat"],["me","Me"]].forEach(([v,t])=>nv.append(btn(t,()=>{tab=v;draw();scrollTo(0,0)},tab===v)));
+ if(!on){setup();return}
+ if(tab==="home")home();if(tab==="lesson")lesson();if(tab==="me")profile();
+}
+const COURSE={"Hindi": [{"t": "Hello and thank you", "tip": "Ask a man 'kaise ho' and a woman 'kaisi ho'.", "w": [["नमस्ते", "namaste", "hello"], ["शुक्रिया", "shukriya", "thank you"], ["धन्यवाद", "dhanyavaad", "thank you (formal)"], ["भी", "bhi", "too"]], "s": [["तुम कैसी हो", "Tum kaisi ho", "How are you (to a woman)"], ["तुम कैसे हो", "Tum kaise ho", "How are you (to a man)"], ["मैं ठीक हूँ, शुक्रिया", "Main theek hoon, shukriya", "I am fine, thank you"], ["मैं भी ठीक हूँ", "Main bhi theek hoon", "I am fine too"]]}, {"t": "Me and you", "tip": "The verb goes last. 'Hoon' goes with main (I), and 'ho' goes with tum (you).", "w": [["मैं", "main", "I"], ["तुम", "tum", "you"], ["ठीक", "theek", "fine"], ["हाँ", "haan", "yes"], ["नहीं", "nahi", "no"]], "s": [["मैं ठीक हूँ", "Main theek hoon", "I am fine"], ["तुम कैसे हो", "Tum kaise ho", "How are you"], ["हाँ, मैं ठीक हूँ", "Haan, main theek hoon", "Yes, I am fine"], ["तुम ठीक हो", "Tum theek ho", "You are fine"]]}, {"t": "Are you ok?", "tip": "'Tum theek ho?' is 'you're okay' said as a question. Your voice goes up at the end.", "w": [["हुआ", "hua", "happened"], ["ख़याल", "khayal", "care"], ["अपना", "apna", "your own"], ["सब", "sab", "everything"]], "s": [["तुम ठीक हो?", "Tum theek ho", "Are you ok"], ["क्या हुआ?", "Kya hua", "What happened"], ["दिन कैसा रहा?", "Din kaisa raha", "How did your day go"], ["अपना ख़याल रखना", "Apna khayal rakhna", "Take care of yourself"]]}, {"t": "Little cares", "tip": "'Batana' and 'sona' used like this are friendly requests: tell me, sleep.", "w": [["पिया", "piya", "drank"], ["पहुँच", "pahunch", "arrive"], ["बताना", "batana", "tell"], ["सोना", "sona", "sleep"]], "s": [["पानी पिया?", "Paani piya", "Did you drink water"], ["घर पहुँच के बताना", "Ghar pahunch ke batana", "Tell me when you get home"], ["अच्छे से सोना", "Achhe se sona", "Sleep well"]]}, {"t": "Being there", "tip": "'Main hoon na' means 'I'm here', in a reassuring way.", "w": [["बात", "baat", "talk"], ["सुन", "sun", "listen"], ["फ़िक्र", "fikar", "worry"], ["मत", "mat", "don't"]], "s": [["मैं हूँ ना", "Main hoon na", "I'm here for you"], ["सब ठीक हो जाएगा", "Sab theek ho jayega", "Everything will be okay"], ["फ़िक्र मत करो", "Fikar mat karo", "Don't worry"], ["मैं सुन [रहा/रही] हूँ", "Main sun [raha/rahi] hoon", "I'm listening"]]}, {"t": "Manners", "tip": "'Koi baat nahi' covers both 'you're welcome' and 'no worries'.", "w": [["माफ़ करना", "maaf karna", "sorry"], ["अलविदा", "alvida", "goodbye"], ["ज़रूर", "zaroor", "sure"], ["कोई बात नहीं", "koi baat nahi", "no worries"]], "s": [["फिर मिलते हैं", "Phir milte hain", "See you again"], ["माफ़ करना, मैं अभी आया", "Maaf karna, main abhi [aaya/aayi]", "Sorry, I'll be right back"], ["शुभ रात्रि", "Shubh raatri", "Good night"]]}, {"t": "Asking for things", "tip": "'Mujhe chai chahiye' is literally 'to me, tea is needed'. Swap the middle word to ask for anything.", "w": [["मुझे", "mujhe", "to me"], ["चाहिए", "chahiye", "is wanted"], ["पानी", "paani", "water"], ["चाय", "chai", "tea"], ["खाना", "khana", "food"], ["थोड़ा", "thoda", "a little"]], "s": [["मुझे पानी चाहिए", "Mujhe paani chahiye", "I want water"], ["मुझे चाय चाहिए", "Mujhe chai chahiye", "I want tea"], ["मुझे खाना चाहिए", "Mujhe khana chahiye", "I want food"], ["मुझे थोड़ा पानी चाहिए", "Mujhe thoda paani chahiye", "I want a little water"]]}, {"t": "Likes", "tip": "'Mujhe chai pasand hai' means tea is pleasing to me.", "w": [["पसंद", "pasand", "liking"], ["तुम्हें", "tumhe", "to you"], ["आम", "aam", "mango"], ["ये", "yeh", "this"]], "s": [["मुझे चाय पसंद है", "Mujhe chai pasand hai", "I like tea"], ["तुम्हें क्या पसंद है", "Tumhe kya pasand hai", "What do you like"], ["मुझे आम बहुत पसंद है", "Mujhe aam bahut pasand hai", "I really like mango"]]}, {"t": "What you're doing", "tip": "For 'I am ...ing', use the action, then raha (masculine) or rahi (feminine), then hoon.", "w": [["घर", "ghar", "home"], ["काम", "kaam", "work"], ["अभी", "abhi", "right now"], ["जा", "ja", "go"], ["आ", "aa", "come"], ["कर", "kar", "do"]], "s": [["मैं घर जा [रहा/रही] हूँ", "Main ghar ja [raha/rahi] hoon", "I am going home"], ["मैं अभी आ [रहा/रही] हूँ", "Main abhi aa [raha/rahi] hoon", "I am coming right now"], ["मैं काम कर [रहा/रही] हूँ", "Main kaam kar [raha/rahi] hoon", "I am doing work"], ["मैं अभी खाना खा [रहा/रही] हूँ", "Main abhi khana kha [raha/rahi] hoon", "I am eating food right now"]]}, {"t": "Questions", "tip": "Question words usually sit right before the verb, not at the start of the sentence.", "w": [["क्या", "kya", "what"], ["कहाँ", "kahan", "where"], ["कौन", "kaun", "who"], ["क्यों", "kyun", "why"], ["यह", "yeh", "this"], ["वह", "woh", "that"]], "s": [["यह क्या है", "Yeh kya hai", "What is this"], ["तुम कहाँ हो", "Tum kahan ho", "Where are you"], ["वह कौन है", "Woh kaun hai", "Who is that"], ["क्यों नहीं", "Kyun nahi", "Why not"]]}, {"t": "People", "tip": "'Mera' goes with masculine words and 'meri' with feminine ones.", "w": [["माँ", "maa", "mom"], ["पापा", "papa", "dad"], ["भाई", "bhai", "brother"], ["बहन", "behen", "sister"], ["दोस्त", "dost", "friend"]], "s": [["यह मेरी माँ है", "Yeh meri maa hai", "This is my mom"], ["वह मेरा भाई है", "Woh mera bhai hai", "That is my brother"], ["तुम्हारी बहन कैसी है", "Tumhari behen kaisi hai", "How is your sister"]]}, {"t": "Numbers", "tip": "The noun often stays the same after a number: do chai, two teas.", "w": [["एक", "ek", "one"], ["दो", "do", "two"], ["तीन", "teen", "three"], ["चार", "chaar", "four"], ["पाँच", "paanch", "five"]], "s": [["मुझे दो चाय चाहिए", "Mujhe do chai chahiye", "I want two teas"], ["पाँच मिनट", "Paanch minute", "Five minutes"], ["एक और", "Ek aur", "One more"]]}, {"t": "Plans", "tip": "'Kal' means both tomorrow and yesterday. The verb tells you which.", "w": [["आज", "aaj", "today"], ["कल", "kal", "tomorrow"], ["सुबह", "subah", "morning"], ["शाम", "shaam", "evening"], ["मिलते हैं", "milte hain", "let's meet"]], "s": [["आज शाम को मिलते हैं", "Aaj shaam ko milte hain", "Let's meet this evening"], ["कल सुबह मिलते हैं", "Kal subah milte hain", "Let's meet tomorrow morning"], ["तुम आज कहाँ हो", "Tum aaj kahan ho", "Where are you today"]]}, {"t": "How it went", "tip": "'Tha' means was for masculine words like din (day). Feminine words take 'thi'.", "w": [["दिन", "din", "day"], ["अच्छा", "accha", "good"], ["बहुत", "bahut", "very"], ["था", "tha", "was"]], "s": [["दिन अच्छा था", "Din accha tha", "The day was good"], ["दिन बहुत अच्छा था", "Din bahut accha tha", "The day was very good"], ["आज का दिन कैसा था", "Aaj ka din kaisa tha", "How was today"]]}, {"t": "Feelings", "tip": "Hunger and sleep happen to you: 'mujhe bhook lagi hai'.", "w": [["खुश", "khush", "happy"], ["उदास", "udaas", "sad"], ["भूख", "bhook", "hunger"], ["नींद", "neend", "sleep"]], "s": [["मैं बहुत खुश हूँ", "Main bahut khush hoon", "I am very happy"], ["मुझे भूख लगी है", "Mujhe bhook lagi hai", "I am hungry"], ["मुझे नींद आ रही है", "Mujhe neend aa rahi hai", "I am sleepy"], ["तुम उदास क्यों हो", "Tum udaas kyun ho", "Why are you sad"]]}, {"t": "Advanced: the past", "tip": "With 'maine', the verb matches the thing, so film takes 'dekhi'.", "w": [["मैंने", "maine", "I (did)"], ["तुमने", "tumne", "you (did)"], ["खाया", "khaya", "ate"], ["देखी", "dekhi", "watched"]], "s": [["मैंने खाना खाया", "Maine khana khaya", "I ate food"], ["मैंने एक फ़िल्म देखी", "Maine ek film dekhi", "I watched a film"], ["तुमने क्या किया", "Tumne kya kiya", "What did you do"]]}, {"t": "Advanced: the future", "tip": "Future endings change with you: aaunga (masculine), aaungi (feminine).", "w": [["हम", "hum", "we"], ["करेंगे", "karenge", "will do"], ["देखेंगे", "dekhenge", "will watch"]], "s": [["मैं कल आऊँगा", "Main kal [aaunga/aaungi]", "I will come tomorrow"], ["हम क्या करेंगे", "Hum kya karenge", "What will we do"], ["हम फ़िल्म देखेंगे", "Hum film dekhenge", "We will watch a film"]]}, {"t": "Advanced: longer thoughts", "tip": "Join ideas with 'agar... toh' (if... then) and 'kyunki' (because).", "w": [["अगर", "agar", "if"], ["तो", "toh", "then"], ["क्योंकि", "kyunki", "because"], ["लेकिन", "lekin", "but"]], "s": [["अगर तुम खाली हो तो मिलते हैं", "Agar tum khaali ho toh milte hain", "If you are free then let's meet"], ["मुझे लगता है कि यह अच्छा है", "Mujhe lagta hai ki yeh accha hai", "I think this is good"], ["मैं थक गया हूँ लेकिन खुश हूँ", "Main thak [gaya/gayi] hoon lekin khush hoon", "I am tired but happy"]]}], "Spanish": [{"t": "Saying hi", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["¡Hola! ¿Cómo estás?", "", "Hi! How are you?"], ["Estoy bien, ¿y tú?", "", "I'm good, and you?"], ["¿Qué tal tu día?", "", "How's your day?"], ["Muy bien, pero estoy [cansado/cansada].", "", "Very good, but I'm tired."], ["¿Cómo te llamas?", "", "What's your name?"], ["Me llamo {name}.", "", "My name is Alex."]]}, {"t": "Food", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["¿Ya comiste?", "", "Did you eat already?"], ["Todavía no.", "", "Not yet."], ["¿Qué quieres comer?", "", "What do you want to eat?"], ["Lo que tú quieras.", "", "Whatever you want."], ["¿Cómo está la comida?", "", "How's the food?"], ["¡Está muy rica!", "", "It's delicious!"]]}, {"t": "Making plans", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["¿Qué haces esta noche?", "", "What are you doing tonight?"], ["Estoy libre.", "", "I'm free."], ["¿Salimos?", "", "Shall we go out?"], ["Sí, ¿adónde vamos?", "", "Yes, where are we going?"], ["¿Dónde estás?", "", "Where are you?"], ["Estoy en camino.", "", "I'm on the way."]]}, {"t": "Getting unstuck", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["¿Entiendes?", "", "Do you understand?"], ["No, no entiendo.", "", "No, I don't understand."], ["¿Lo repito?", "", "Should I repeat it?"], ["Sí, más despacio, por favor.", "", "Yes, slower, please."]]}], "French": [{"t": "Saying hi", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["Salut ! Ça va ?", "", "Hi! How's it going?"], ["Ça va bien, et toi ?", "", "Good, and you?"], ["Comment s'est passée ta journée ?", "", "How was your day?"], ["Bien, mais je suis [fatigué/fatiguée].", "", "Good, but I'm tired."], ["Comment tu t'appelles ?", "", "What's your name?"], ["Je m'appelle {name}.", "", "My name is Alex."]]}, {"t": "Food", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["Tu as mangé ?", "", "Did you eat?"], ["Pas encore.", "", "Not yet."], ["Qu'est-ce que tu veux manger ?", "", "What do you want to eat?"], ["Comme tu veux.", "", "Whatever you like."], ["C'est comment ?", "", "How is it?"], ["C'est très bon !", "", "It's really good!"]]}, {"t": "Making plans", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["Tu fais quoi ce soir ?", "", "What are you doing tonight?"], ["Je suis libre.", "", "I'm free."], ["On sort ?", "", "Shall we go out?"], ["Oui, on va où ?", "", "Yes, where are we going?"], ["Tu es où ?", "", "Where are you?"], ["J'arrive.", "", "I'm coming."]]}, {"t": "Getting unstuck", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["Tu comprends ?", "", "Do you understand?"], ["Non, je ne comprends pas.", "", "No, I don't understand."], ["Je répète ?", "", "Should I repeat?"], ["Oui, plus lentement, s'il te plaît.", "", "Yes, slower, please."]]}], "Japanese": [{"t": "Saying hi", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["元気？", "Genki?", "How are you?"], ["元気だよ。そっちは？", "Genki da yo. Socchi wa?", "I'm good. You?"], ["今日はどうだった？", "Kyou wa dou datta?", "How was today?"], ["よかったけど、疲れた。", "Yokatta kedo, tsukareta.", "Good, but I'm tired."], ["名前は？", "Namae wa?", "Your name?"], ["{name}です。", "{name} desu.", "I'm {name}."]]}, {"t": "Food", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["もう食べた？", "Mou tabeta?", "Did you eat already?"], ["まだだよ。", "Mada da yo.", "Not yet."], ["何が食べたい？", "Nani ga tabetai?", "What do you want to eat?"], ["何でもいいよ。", "Nandemo ii yo.", "Anything is fine."], ["味はどう？", "Aji wa dou?", "How does it taste?"], ["すごくおいしい！", "Sugoku oishii!", "Really delicious!"]]}, {"t": "Making plans", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["今夜ひま？", "Konya hima?", "Free tonight?"], ["うん、ひまだよ。", "Un, hima da yo.", "Yes, I'm free."], ["出かけない？", "Dekakenai?", "Want to go out?"], ["いいね、どこ行く？", "Ii ne, doko iku?", "Sounds good, where to?"], ["今どこ？", "Ima doko?", "Where are you now?"], ["今向かってる。", "Ima mukatteru.", "I'm on my way."]]}, {"t": "Getting unstuck", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["わかった？", "Wakatta?", "Did you get it?"], ["ううん、わからない。", "Uun, wakaranai.", "No, I don't understand."], ["もう一回言う？", "Mou ikkai iu?", "Say it again?"], ["うん、ゆっくりお願い。", "Un, yukkuri onegai.", "Yes, slowly please."]]}], "Korean": [{"t": "Saying hi", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["잘 지냈어?", "Jal jinaesseo?", "How have you been?"], ["응, 잘 지냈어. 너는?", "Eung, jal jinaesseo. Neoneun?", "Yeah, good. You?"], ["오늘 어땠어?", "Oneul eottaesseo?", "How was today?"], ["좋았는데 피곤해.", "Joanneunde pigonhae.", "Good, but I'm tired."], ["이름이 뭐야?", "Ireumi mwoya?", "What's your name?"], ["내 이름은 {name}.", "Nae ireumeun {name}.", "I'm {name}."]]}, {"t": "Food", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["밥 먹었어?", "Bap meogeosseo?", "Did you eat?"], ["아직 안 먹었어.", "Ajik an meogeosseo.", "Not yet."], ["뭐 먹고 싶어?", "Mwo meokgo sipeo?", "What do you want to eat?"], ["아무거나 좋아.", "Amugeona joa.", "Anything is good."], ["맛이 어때?", "Masi eottae?", "How's it taste?"], ["진짜 맛있어!", "Jinjja masisseo!", "It's really good!"]]}, {"t": "Making plans", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["오늘 밤에 뭐 해?", "Oneul bame mwo hae?", "What are you doing tonight?"], ["시간 있어.", "Sigan isseo.", "I'm free."], ["나갈래?", "Nagallae?", "Want to go out?"], ["좋아, 어디 갈까?", "Joa, eodi galkka?", "Sure, where to?"], ["지금 어디야?", "Jigeum eodiya?", "Where are you now?"], ["가는 중이야.", "Ganeun jungiya.", "I'm on my way."]]}, {"t": "Getting unstuck", "tip": "Say each answer out loud after you get it.", "w": [], "s": [["알겠어?", "Algesseo?", "Got it?"], ["아니, 모르겠어.", "Ani, moreugesseo.", "No, I don't get it."], ["다시 말할까?", "Dasi malhalkka?", "Say it again?"], ["응, 천천히 말해 줘.", "Eung, cheoncheonhi malhae jwo.", "Yes, say it slowly."]]}]};
+let run=null;
+const units=()=>COURSE[L().name];
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const tg=it=>{const n=form(it[0]),r=form(it[1]);return S.special?n:(r||plain(n))};
+const en=it=>form(it[2]);
+const key=it=>L().name+"|"+it[2];
+function grade(it,ok){S.srs=S.srs||{};const c=S.srs[key(it)]||{box:0};c.box=ok?Math.min(5,c.box+1):0;c.due=today()+[0,1,2,4,8,16][c.box];S.srs[key(it)]=c;save()}
+const every=()=>units().flatMap(u=>[...u.w,...u.s]);
+const due=()=>every().filter(it=>{const c=(S.srs||{})[key(it)];return c&&c.due<=today()});
+function options(it,pool,f){const seen=new Set([f(it)]),out=[f(it)];for(const x of mix(pool)){if(out.length>3)break;if(!seen.has(f(x))){seen.add(f(x));out.push(f(x))}}return mix(out)}
+function start(n){
+ const u=units()[n],q=[];
+ if(u.w.length){u.w.forEach((w,k)=>{q.push({k:"new",it:w},{k:"mean",it:w});if(k%2)q.push({k:"pick",it:u.w[k-1]},{k:"pick",it:w})});q.push({k:"match",set:mix(u.w).slice(0,4)});mix(u.w).slice(0,3).forEach(w=>q.push({k:"listen",it:w}))}
+ else u.s.forEach(s=>q.push({k:"new",it:s},{k:"mean",it:s}));
+ u.s.forEach(s=>q.push({k:"build",it:s}));
+ mix(u.s).slice(0,2).forEach(s=>q.push({k:"gap",it:s}));
+ mix(u.s).slice(0,3).forEach(s=>q.push({k:"type",it:s}));
+ mix(u.s).slice(0,1).forEach(s=>q.push({k:"speak",it:s}));
+ begin(q,n,u.tip)
+}
+function review(){const d=mix(due()).slice(0,10);if(!d.length)return;begin(d.map((it,k)=>({k:["pick","type","listen","mean","build"][k%5],it})),-1,"")}
+function begin(q,n,tip){run={q,n,tip,at:0,total:q.length,right:0,tries:0,xp:0,combo:0,showTip:!!tip};tab="lesson";draw();scrollTo(0,0)}
+function lesson(){
+ const x=$("lesson");x.textContent="";
+ const top=el("div",null,{className:"row"}),pr=el("progress",null,{max:run.q.length,value:run.at});pr.style.flex="1";
+ top.append(btn("Quit",()=>{tab="home";draw()}),pr);x.append(top,el("p",run.xp+" XP"+(run.combo>2?" · "+run.combo+" in a row":""),{className:"dim"}));
+ const c=el("section",null,{className:"card"});x.append(c);
+ if(run.showTip){c.append(el("h2","Before you start"),el("p",run.tip),btn("Start",()=>{run.showTip=false;lesson()},null,"go"));return}
+ const e=run.q[run.at];
+ if(!e){const acc=run.tries?Math.round(run.right/run.tries*100):100;if(run.n>=0){S.path=S.path||{};S.path[L().name+run.n]=1;save()}
+  c.append(el("h2","Lesson complete"),el("p","+"+run.xp+" XP",{className:"big"}),el("p",acc+"% right. Missed items will come back in Review."),btn("Continue",()=>{tab="home";draw()},null,"go"));return}
+ const it=e.it,pool=every(),next=()=>{run.at++;lesson();scrollTo(0,0)};
+ const done=(ok,ans)=>{run.tries++;if(e.k!=="match")grade(it,ok);
+  if(ok){run.right++;run.combo++;run.xp+=10;tick();save()}else{run.combo=0;if(!e.again)run.q.push({...e,again:true})}
+  c.querySelectorAll("button,input").forEach(b=>b.disabled=true);
+  const f=el("p",ok?"✓ Correct":"✗ Answer: "+ans,{className:"fb "+(ok?"yes":"no")});c.append(f);
+  if(!ok&&run.tip)c.append(el("p",run.tip,{className:"dim"}));
+  const b=btn("Continue",next,null,"go");c.append(b);b.focus()};
+ const head=(t,big)=>{c.append(el("p",t,{className:"dim"}));if(big)c.append(el("p",big,{className:"big"}))};
+ const hear=()=>c.append(btn("Play audio",()=>say(form(it[0]))));
+ const choose=(list,good)=>list.forEach(o=>c.append(btn(o,()=>done(o===good,good))));
+ if(e.k==="new"){head("New "+(it[0].includes(" ")?"phrase":"word"),tg(it));c.append(el("p",en(it)));hear();c.append(btn("I've got it, quiz me",next,null,"go"));say(form(it[0]))}
+ if(e.k==="mean"){head("What does this mean?",tg(it));choose(options(it,pool,en),en(it))}
+ if(e.k==="pick"){head("How do you say this?",en(it));choose(options(it,it[0].includes(" ")?pool:units().flatMap(u=>u.w.length?u.w:u.s),tg),tg(it))}
+ if(e.k==="listen"){head("Listen, then choose what you heard");hear();say(form(it[0]));choose(options(it,pool,tg),tg(it));c.append(btn("No sound? Show the meaning",()=>c.append(el("p",en(it)))))}
+ if(e.k==="match"){head("Match the pairs");const g=el("div",null,{className:"stats"});c.append(g);let sel=null,left=e.set.length,miss=false;
+  const a=mix(e.set),b=mix(e.set);a.forEach((w,k)=>{const l=btn(tg(w),()=>{g.querySelectorAll("[data-l]").forEach(z=>z.setAttribute("aria-pressed",z===l));sel={w,l}},false);l.dataset.l=1;
+   const r=btn(en(b[k]),()=>{if(!sel)return;if(sel.w===b[k]){sel.l.disabled=r.disabled=true;sel.l.style.opacity=r.style.opacity=.3;sel=null;if(!--left)done(!miss,"match each word to its meaning")}else{miss=true;r.textContent="Try again";setTimeout(()=>r.textContent=en(b[k]),600)}});g.append(l,r)})}
+ if(e.k==="build"){head("Build it",en(it));const words=tg(it).split(" "),extra=mix([...new Set(pool.flatMap(p=>tg(p).split(" ")))].filter(w=>!words.includes(w))).slice(0,3),picked=[];
+  const out=el("div",null,{className:"row slot"}),bank=el("div",null,{className:"row"});c.append(out,bank);
+  mix([...words,...extra]).forEach(w=>{const b=btn(w,()=>{const t=btn(w,()=>{picked.splice(picked.indexOf(p),1);t.remove();b.disabled=false});const p={w};picked.push(p);out.append(t);b.disabled=true});bank.append(b)});
+  c.append(btn("Check",()=>done(picked.map(p=>p.w).join(" ")===words.join(" "),words.join(" ")),null,"go"))}
+ if(e.k==="gap"){const words=tg(it).split(" "),h=Math.floor(Math.random()*words.length),good=words[h];head("Fill the blank: "+en(it),words.map((w,k)=>k===h?"____":w).join(" "));
+  choose(mix([good,...mix([...new Set(pool.flatMap(p=>tg(p).split(" ")))].filter(w=>w!==good)).slice(0,3)]),good)}
+ if(e.k==="type"){head("Type it in "+L().name+(S.special?"":" using English letters"),en(it));const f=el("form",null,{className:"view"}),inp=el("input",null,{id:"typed",autocomplete:"off",autocapitalize:"off"});f.append(inp,el("button","Check",{className:"go"}));c.append(f);
+  f.onsubmit=ev=>{ev.preventDefault();if(inp.value.trim())done([tg(it),form(it[0]),plain(form(it[1]||it[0]))].some(t=>loose(t)===loose(inp.value)),tg(it))};inp.focus()}
+ if(e.k==="speak"){head("Say this out loud",en(it));c.append(btn("Reveal and compare",()=>{c.append(el("p",tg(it),{className:"big"}));say(form(it[0]));c.append(btn("I said it right",()=>done(true,""),null,"go"),btn("Not yet",()=>done(false,tg(it))))},null,"go"))}
+}
+home=function(){
+ const x=$("home");x.textContent="";const n=S.days[today()]||0;
+ x.append(el("h2","Let's learn, "+S.name));
+ const st=el("div",null,{className:"stats"});[[streak(),"day streak"],[n+" / "+S.goal,"correct today"]].forEach(([v,t])=>{const c=el("div",null,{className:"card"});c.append(el("p",v,{className:"big"}),el("p",t,{className:"dim"}));st.append(c)});x.append(st);
+ const d=due().length;if(d)x.append(btn("Review "+Math.min(d,10)+" items due",review,null,"go"));
+ x.append(el("h2",L().name+" path"));let open=true;
+ units().forEach((u,k)=>{const fin=(S.path||{})[L().name+u.t];const b=btn("",()=>start(k),null,"lesson node"+(open&&!fin?" go":""));b.disabled=!open&&!fin;b.append(el("span",(k+1)+". "+u.t),el("span",fin?"✓ Done":open?"Start":"Locked"));x.append(b);if(!fin)open=false});
+ extra();
+};
+
+const CHATS=[["First hello", [["हाय! तुम कैसे हो?", "Hi! Tum [kaise/kaisi] ho?", "Hi! How are you?", "मैं ठीक हूँ, शुक्रिया। तुम कैसी हो?", "Main theek hoon, shukriya. Tum kaisi ho?", "I'm fine, thanks. How are you?"], ["मैं भी ठीक हूँ।", "Main bhi theek hoon.", "I'm fine too.", "बहुत अच्छा!", "Bahut accha!", "Very good!"], ["अच्छा, फिर मिलते हैं।", "Accha, phir milte hain.", "Okay, see you.", "हाँ, अलविदा!", "Haan, alvida!", "Yes, bye!"]]], ["Ice cream run", [["मुझे आइसक्रीम चाहिए!", "Mujhe ice cream chahiye!", "I want ice cream!", "चलो, चलते हैं।", "Chalo, chalte hain.", "Come on, let's go."], ["तुम्हें कौन सा पसंद है?", "Tumhe kaun sa pasand hai?", "Which one do you like?", "मुझे आम पसंद है।", "Mujhe aam pasand hai.", "I like mango."], ["एक रेड बुल भी?", "Ek Red Bull bhi?", "A Red Bull too?", "ज़रूर, तुम्हारे लिए।", "Zaroor, tumhare liye.", "Sure, for you."], ["शुक्रिया!", "Shukriya!", "Thank you!", "कोई बात नहीं।", "Koi baat nahi.", "No worries."]]], ["Is she ok?", [["मैं थोड़ी उदास हूँ।", "Main thodi udaas hoon.", "I'm a bit sad.", "क्या हुआ? तुम ठीक हो?", "Kya hua? Tum theek ho?", "What happened? Are you ok?"], ["आज दिन अच्छा नहीं था।", "Aaj din accha nahi tha.", "Today wasn't a good day.", "मैं सुन [रहा/रही] हूँ।", "Main sun [raha/rahi] hoon.", "I'm listening."], ["क्या सब ठीक हो जाएगा?", "Kya sab theek ho jayega?", "Will everything be okay?", "हाँ, फ़िक्र मत करो।", "Haan, fikar mat karo.", "Yes, don't worry."], ["शुक्रिया।", "Shukriya.", "Thank you.", "मैं हूँ ना।", "Main hoon na.", "I'm here for you."]]]];
+/* title-based progress, carrying over the earlier numbered keys */
+const OLD=["Me and you","Asking for things","What you're doing","Questions","Plans","How it went","For her"];
+S.path=S.path||{};Object.keys(S.path).forEach(k=>{const m=k.match(/^Hindi(\d+)$/);if(m){S.path["Hindi"+OLD[+m[1]]]=1;delete S.path[k]}});
+if(S.coins==null)S.coins=30;S.own=S.own||[];S.recent=S.recent||[];
+if(MINE&&!S.lilyv){S.lilyv=1;S.skin="lily"}SKINS.push("lily");save();
+const rate=()=>S.recent.length<8?.75:S.recent.reduce((a,b)=>a+b,0)/S.recent.length;
+const mode=()=>rate()>.85?"Challenge":rate()<.6?"Gentle":"Normal";
+const oldGrade=grade;grade=function(it,ok){S.recent=[...S.recent,ok?1:0].slice(-20);if(ok)S.coins+=2;oldGrade(it,ok)};
+start=function(n){
+ const u=units()[n],q=[],m=mode(),known=it=>((S.srs||{})[key(it)]||{}).box>=2;
+ const add=(k,it)=>q.push({k,it});
+ const words=u.w.length?u.w:u.s;
+ words.forEach((w,k)=>{if(known(w))add(u.w.length?"type":"build",w);else{add("new",w);add("mean",w);if(m!=="Challenge")add("pick",w);if(k%2)add("pick",words[k-1])}});
+ if(u.w.length){q.push({k:"match",set:mix(u.w).slice(0,4)});mix(u.w).slice(0,m==="Gentle"?3:2).forEach(w=>add("listen",w))}
+ u.s.forEach(s=>add("build",s));
+ mix(u.s).slice(0,2).forEach(s=>add("gap",s));
+ if(m!=="Gentle")mix(u.s).slice(0,m==="Challenge"?u.s.length:2).forEach(s=>add("type",s));
+ mix(u.s).slice(0,m==="Challenge"?2:1).forEach(s=>add("speak",s));
+ begin(q,n,u.tip);run.title=u.t;
+};
+const oldLesson=lesson;lesson=function(){const n=run.n;if(!run.q[run.at]&&!run.showTip){if(n>=0){S.path[L().name+run.title]=1;if(!run.paid){run.paid=1;S.coins+=10}save()}run.n=-1;oldLesson();run.n=n;return}oldLesson()};
+/* pixel art */
+const PAL={p:"#ff7fb0",P:"#d93b7a",w:"#fff7fa",y:"#ffd24a",g:"#4fae6b",b:"#a8683c",c:"#f2c48d",k:"#3a2038",s:"#b9c2d6",r:"#e8475f"};
+const ART={lily:["....pp....","...pwwp...","pp.pwwp.pp","pwwpwwpwwp",".pwwyywwp.","..pwyywp..",".pwwpgwwp.","pwp.g..pwp","....g.g...","....gg...."],
+ice:["...pppp...","..pwppPp..",".pppppppp.",".wwwwwwww.","wwwwwwwwww",".bbbbbbbb.","..cbcbcb..","...cbcb...","....cb....","....c....."],
+can:["..ssssss..","..ssssss..",".pppppppp.",".pwppppPp.",".pwpyypPp.",".pwyyppPp.",".pwpyypPp.",".pwppppPp.",".pppppppp.","..ssssss.."],
+heart:["..........",".PP....PP.","PppP..PppP","PpwpPPpppP","PpppppppPP",".PpppppPP.","..PpppPP..","...PpPP...","....PP....",".........."],
+cat:["..........",".k......k.",".kk....kk.",".kkkkkkkk.",".kwkkkkwk.",".kkkppkkk.",".kkkkkkkk.","..kkkkkk..","..k....k..",".........."],
+chai:["...w..w...","....w..w..","...w..w...","..........",".wwwwwww..",".wbbbbbwww",".wbbbbbw.w",".wwwwwwwww","..wwwww...",".ssssssss."],
+star:["....yy....","....yy....","...yyyy...","yyyyyyyyyy",".yyyyyyyy.","..yyyyyy..","..yyyyyy..",".yyy..yyy.",".yy....yy.",".........."]};
+function sprite(name,size){const c=el("canvas",null,{width:10,height:10});c.style.cssText=`width:${size}px;height:${size}px;image-rendering:pixelated`;c.setAttribute("aria-hidden","true");const g=c.getContext("2d");ART[name].forEach((r,y)=>[...r].forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));return c}
+const ITEMS=[["lily",20,"Lily","लिली","lily"],["ice",25,"Ice cream","आइसक्रीम","ice cream"],["can",30,MINE?"Her Red Bull":"Energy drink","रेड बुल","Red Bull"],["chai",20,"Chai","चाय","chai"],["heart",40,"Heart","दिल","dil"],["cat",60,"Cat","बिल्ली","billi"],["star",15,"Star","तारा","taara"]];
+function row(names,size){const r=el("div",null,{className:"row art"});names.forEach(n=>r.append(sprite(n,size)));return r}
+const oldHome=home;home=function(){oldHome();const x=$("home");
+ if(MINE)x.prepend(row(["lily","ice","heart","can","lily"],48));
+ x.children[MINE?1:0].after(el("p",S.coins+" coins · Challenge level: "+mode()+" (adjusts to your answers)",{className:"dim"}));
+ if(S.own.length){const c=el("section",null,{className:"card"}),r=el("div",null,{className:"row"});c.append(el("h2",MINE?"Your lily corner":"Your shelf"),el("p","Tap an item to hear its name.",{className:"dim"}),r);
+  ITEMS.filter(i=>S.own.includes(i[0])).forEach(i=>{const lab=el("span",L().name==="Hindi"?(S.special?i[3]:i[4]):i[2],{className:"dim"});const b=btn("",()=>{if(L().name==="Hindi")say(i[3])},null,"item");b.append(sprite(i[0],48),lab);r.append(b)});x.append(c)}};
+function shop(){const x=$("shop");x.textContent="";x.append(el("h2","Shop"),el("p",S.coins+" coins. Correct answers earn 2, lessons earn 10.",{className:"dim"}));
+ const g=el("div",null,{className:"stats"});ITEMS.forEach(i=>{const has=S.own.includes(i[0]),c=el("div",null,{className:"card item"});const b=btn(has?"Owned":i[1]+" coins",()=>{S.coins-=i[1];S.own.push(i[0]);save();shop()},null,"go");b.disabled=has||S.coins<i[1];c.append(sprite(i[0],64),el("p",i[2]),b);g.append(c)});x.append(g)}
+/* conversation simulator */
+let talk=null;
+const alike=(a,b)=>{const w=b.split(" ");return a.split(" ").filter(x=>w.includes(x)).length};
+const chats=()=>L().name==="Hindi"?[...CHATS,...L().scenes]:L().scenes;
+function chat(){const x=$("chat");x.textContent="";
+ if(!talk){x.append(el("h2","Chat practice"),el("p","A pretend conversation. Pick or type your reply.",{className:"dim"}));chats().forEach(s=>{const b=btn("",()=>{talk={s,at:0,log:[],typing:mode()==="Challenge"||!!(S.chatted||{})[s[0]]};chat()},null,"lesson");b.append(el("span",s[0]),el("span",s[1].length+" turns",{className:"dim"}));x.append(b)});return}
+ const lines=talk.s[1],l=lines[talk.at];x.append(btn("Leave chat",()=>{talk=null;chat()}),el("h2",talk.s[0]));
+ talk.log.forEach(([who,t])=>x.append(el("p",t,{className:"bub "+who})));
+ if(!l){x.append(el("p","Conversation done. +5 coins",{className:"big"}),btn("More chats",()=>{talk=null;chat()},null,"go"));return}
+ const them=show(l,0),mine=show(l,3);x.append(el("p",them,{className:"bub them"}));
+ const row1=el("div",null,{className:"row"});row1.append(btn("Play",()=>say(form(l[0]))),btn("What did they say?",e=>e.target.textContent=form(l[2])));x.append(row1,el("p","Your turn: "+form(l[5])));
+ const send=(t,ok)=>{const it=[l[3],l[4],l[5]];grade(it,ok);if(!ok){note.textContent="Not quite. Try: "+mine;return}tick();talk.log.push(["them",them],["me",mine]);talk.at++;if(talk.at===lines.length){S.coins+=5;S.chatted={...S.chatted,[talk.s[0]]:1}}save();chat()};
+ const note=el("p","",{className:"fb no"});note.style.border=0;
+ if(talk.typing){const f=el("form",null,{className:"view"}),inp=el("input",null,{id:"say",autocomplete:"off",placeholder:"Type your reply"});f.append(inp,el("button","Send",{className:"go"}));f.onsubmit=e=>{e.preventDefault();if(inp.value.trim())send(inp.value,[mine,form(l[3]),plain(form(l[4]||l[3]))].some(t=>loose(t)===loose(inp.value)))};x.append(f)}
+ else{const pool=chats().flatMap(s=>s[1]).map(z=>show(z,3)).filter(t=>t!==mine);mix([mine,...mix([...new Set(pool)]).sort((a,b)=>alike(b,mine)-alike(a,mine)).slice(0,3)]).forEach(o=>x.append(btn(o,()=>send(o,o===mine))))}
+ x.append(note,btn(talk.typing?"Give me choices":"I want to type",()=>{talk.typing=!talk.typing;chat()}))}
+["chat","shop"].forEach(id=>document.querySelector("main").append(el("div",null,{id,className:"view",hidden:true})));
+render=function(){skin();const on=S.onboarded;$("setup").hidden=!!on;$("nav").hidden=!on||tab==="lesson";
+ ["home","lesson","chat","shop","me"].forEach(v=>$(v).hidden=!on||tab!==v);$("practice").hidden=true;
+ const nv=$("nav");nv.textContent="";[["home","Learn"],["chat","Chat"],["shop","Shop"],["me","Me"]].forEach(([v,t])=>nv.append(btn(t,()=>{tab=v;talk=null;draw();scrollTo(0,0)},tab===v)));
+ if(!on){setup();return}({home,lesson,chat,shop,me:profile})[tab]()};
+
+const STORIES={"Hindi": [{"t": "The last mango", "l": [["Meera", "यह आखिरी आम है।", "Yeh aakhiri aam hai.", "This is the last mango."], ["Ravi", "मुझे आम बहुत पसंद है।", "Mujhe aam bahut pasand hai.", "I really like mango."], ["Meera", "मुझे भी!", "Mujhe bhi!", "Me too!"], ["Ravi", "तो आधा-आधा?", "Toh aadha-aadha?", "So half and half?"], ["Meera", "ठीक है। अरे, आम कहाँ है?", "Theek hai. Arre, aam kahan hai?", "Okay. Hey, where is the mango?"], ["Dadi", "बहुत अच्छा था!", "Bahut accha tha!", "It was very good!"]], "q": [["1", "What does Ravi like?", "Mango", "Tea", "Ice cream"], ["5", "Who ate the mango?", "Grandma", "Ravi", "Meera"]]}, {"t": "Wrong bus", "l": [["Arjun", "माफ़ करना, यह बस घर जाती है?", "Maaf karna, yeh bus ghar jaati hai?", "Excuse me, does this bus go home?"], ["Driver", "किसके घर?", "Kiske ghar?", "Whose home?"], ["Arjun", "मेरे घर!", "Mere ghar!", "My home!"], ["Driver", "आपका घर कहाँ है?", "Aapka ghar kahan hai?", "Where is your home?"], ["Arjun", "मुझे नींद आ रही है। मुझे याद नहीं।", "Mujhe neend aa rahi hai. Mujhe yaad nahi.", "I'm sleepy. I don't remember."], ["Driver", "पहले चाय पियो।", "Pehle chai piyo.", "Drink tea first."]], "q": [["2", "Where does Arjun want to go?", "Home", "To work", "To a shop"], ["5", "What does the driver suggest?", "Drinking tea", "Walking", "Sleeping"]]}, {"t": "Rain and chai", "l": [["Sana", "बाहर बारिश हो रही है।", "Bahar baarish ho rahi hai.", "It's raining outside."], ["Kabir", "तो चाय बनाएँ?", "Toh chai banayein?", "So shall we make tea?"], ["Sana", "हाँ! लेकिन दूध नहीं है।", "Haan! Lekin doodh nahi hai.", "Yes! But there is no milk."], ["Kabir", "मैं दुकान जाता हूँ।", "Main dukaan jaata hoon.", "I'll go to the shop."], ["Sana", "छाता ले जाओ।", "Chhaata le jao.", "Take an umbrella."], ["Kabir", "मैं वापस आ गया। दूध भूल गया!", "Main wapas aa gaya. Doodh bhool gaya!", "I'm back. I forgot the milk!"]], "q": [["2", "What is missing?", "Milk", "Tea", "Water"], ["5", "What did Kabir forget?", "The milk", "The umbrella", "His phone"]]}], "Spanish": [{"t": "The hungry cat", "l": [["Ana", "Hay un gato en mi cocina.", "", "There is a cat in my kitchen."], ["Luis", "¿Es tu gato?", "", "Is it your cat?"], ["Ana", "No, no tengo gato.", "", "No, I don't have a cat."], ["Luis", "¿Qué hace?", "", "What is it doing?"], ["Ana", "Come mi cena.", "", "It's eating my dinner."]], "q": [["2", "Does Ana have a cat?", "No", "Yes", "Two cats"], ["4", "What is the cat eating?", "Her dinner", "A fish", "Bread"]]}], "French": [{"t": "The lost key", "l": [["Léa", "Je ne trouve pas ma clé.", "", "I can't find my key."], ["Hugo", "Elle est dans ton sac ?", "", "Is it in your bag?"], ["Léa", "Non, elle n'est pas là.", "", "No, it's not there."], ["Hugo", "Regarde la porte.", "", "Look at the door."], ["Léa", "Oh ! Elle est sur la porte.", "", "Oh! It's on the door."]], "q": [["0", "What is Léa looking for?", "Her key", "Her bag", "Her phone"], ["4", "Where was it?", "On the door", "In her bag", "In the car"]]}], "Japanese": [{"t": "Where is my umbrella", "l": [["Yui", "雨だよ。", "Ame da yo.", "It's raining."], ["Ken", "傘はある？", "Kasa wa aru?", "Do you have an umbrella?"], ["Yui", "ない。どこかな？", "Nai. Doko kana?", "No. Where is it?"], ["Ken", "手に持ってるよ。", "Te ni motteru yo.", "You're holding it in your hand."], ["Yui", "本当だ！", "Hontou da!", "You're right!"]], "q": [["0", "What is the weather?", "Rainy", "Sunny", "Snowy"], ["3", "Where is the umbrella?", "In her hand", "At home", "At school"]]}], "Korean": [{"t": "Late night snack", "l": [["Mina", "배고파.", "Baegopa.", "I'm hungry."], ["Jun", "라면 먹을래?", "Ramyeon meogeullae?", "Want to eat ramen?"], ["Mina", "좋아!", "Joa!", "Sure!"], ["Jun", "그런데 라면이 없어.", "Geureonde ramyeoni eopseo.", "But there's no ramen."], ["Mina", "그럼 사러 가자.", "Geureom sareo gaja.", "Then let's go buy some."]], "q": [["0", "How does Mina feel?", "Hungry", "Sleepy", "Sad"], ["4", "What will they do?", "Go buy ramen", "Go to sleep", "Cook rice"]]}]};
+let story=null;S.read=S.read||{};
+function stories(){const x=$("stories");x.textContent="";
+ if(!story){x.append(el("h2",L().name+" stories"),el("p","Read, listen and answer. Each new story earns 15 coins.",{className:"dim"}));
+  STORIES[L().name].forEach(s=>{const b=btn("",()=>{story={s,at:0,answered:false,miss:0};stories();scrollTo(0,0)},null,"lesson");b.append(el("span",s.t),el("span",S.read[L().name+s.t]?"✓ Read":"New",{className:"dim"}));x.append(b)});return}
+ const {s,at}=story;x.append(btn("Close story",()=>{story=null;stories()}),el("h2",s.t));
+ s.l.slice(0,at+1).forEach((l,k)=>{const it=[l[1],l[2],l[3]],b=el("div",null,{className:"bub "+(k%2?"me":"them")});
+  b.append(el("p",l[0]+": "+tg(it),{}));const r=el("div",null,{className:"row"}),tr=el("p",l[3],{hidden:true});
+  r.append(btn("Play",()=>say(l[1])),btn("English",()=>{tr.hidden=!tr.hidden}));b.append(r,tr);x.append(b)});
+ const q=s.q.find(q=>+q[0]===at);
+ const next=()=>{if(at+1<s.l.length){story.at++;story.answered=false;stories();$("stories").lastElementChild.scrollIntoView({block:"nearest"})}else{story.end=true;const k=L().name+s.t;if(!S.read[k]){S.read[k]=1;S.coins+=15;save()}stories()}};
+ if(story.end){x.append(el("p","The end"+(story.miss?"":" · no mistakes"),{className:"big"}),btn("More stories",()=>{story=null;stories()},null,"go"));return}
+ if(q&&!story.answered){const c=el("section",null,{className:"card"});c.append(el("h2",q[1]));mix(q.slice(2)).forEach(o=>{const b=btn(o,()=>{if(o===q[2]){tick();S.coins+=2;save();story.answered=true;next()}else{story.miss++;b.disabled=true;b.textContent=o+" (try again)"}});c.append(b)});x.append(c)}
+ else x.append(btn("Continue",next,null,"go"))}
+document.querySelector("main").append(el("div",null,{id:"stories",className:"view",hidden:true}));
+render=function(){skin();const on=S.onboarded;$("setup").hidden=!!on;$("nav").hidden=!on||tab==="lesson";
+ ["home","lesson","stories","chat","shop","me"].forEach(v=>$(v).hidden=!on||tab!==v);$("practice").hidden=true;
+ const nv=$("nav");nv.textContent="";[["home","Learn"],["stories","Stories"],["chat","Chat"],["shop","Shop"],["me","Me"]].forEach(([v,t])=>nv.append(btn(t,()=>{tab=v;talk=null;story=null;draw();scrollTo(0,0)},tab===v)));
+ if(!on){setup();return}({home,lesson,stories,chat,shop,me:profile})[tab]()};
+
+/* pick up where you left off */
+let paused=null;
+function snapshot(){
+ const fin=!run||(!run.showTip&&run.at>=run.q.length);
+ let r=fin?null:{...run,lang:S.lang};
+ if(r&&tab==="lesson"&&$("lesson").querySelector(".fb"))r.at++;
+ if(r&&r.at>=r.q.length){if(r.n>=0){S.path[L().name+r.title]=1;S.coins+=10;run.n=-1;run.at=run.q.length}r=null}
+ if(run)paused=r;
+ S.resume={tab,lang:S.lang,run:paused,
+  story:story&&{t:story.s.t,at:story.at,answered:story.answered,miss:story.miss,end:story.end},
+  talk:talk&&{t:talk.s[0],at:talk.at,log:talk.log,typing:talk.typing}};
+ save();
+}
+const baseHome=home;home=function(){baseHome();
+ if(!paused||paused.lang!==S.lang)return;
+ const b=btn("Continue where you left off: "+(paused.title||"Review"),()=>{run={...paused};tab="lesson";draw();scrollTo(0,0)},null,"go");
+ $("home").querySelector("h2").after(b)};
+(()=>{const r=S.resume;if(!r||!S.onboarded)return;
+ paused=r.run||null;
+ if(r.lang===S.lang){
+  if(r.story){const s=STORIES[L().name].find(s=>s.t===r.story.t);if(s)story={...r.story,s}}
+  if(r.talk){const s=chats().find(s=>s[0]===r.talk.t);if(s)talk={...r.talk,s}}
+ }
+ tab=r.tab||"home";
+ if(tab==="lesson"){if(paused&&paused.lang===S.lang)run={...paused};else tab="home"}
+})();
+const later=()=>setTimeout(snapshot,0);
+addEventListener("click",later);addEventListener("submit",later);addEventListener("pagehide",snapshot);
+
+draw();
+/* profile pictures, stats and badges */
+function face(p,size){
+ let e;
+ if(p.photo){e=el("img",null,{src:p.photo,alt:""});e.style.cssText=`width:${size}px;height:${size}px;object-fit:cover;border-radius:50%`}
+ else{e=el("span");e.style.cssText=`width:${size}px;height:${size}px;border-radius:50%;background:#ffd6e6;border:2px solid #f5a9c8;display:inline-grid;place-items:center;flex:none`;e.append(sprite(p.avatar||(MINE?"lily":"cat"),Math.round(size*.65)))}
+ return e}
+function picker(after){
+ const w=el("div",null,{className:"view"}),r=el("div",null,{className:"row"});
+ Object.keys(ART).forEach(n=>{const b=btn("",()=>{S.avatar=n;S.photo="";save();keep();after()},!S.photo&&(S.avatar||(MINE?"lily":"cat"))===n,"pick");b.setAttribute("aria-label",n+" picture");b.append(sprite(n,32));r.append(b)});
+ const msg=el("p","",{className:"dim"});
+ const file=el("input",null,{type:"file",accept:"image/*",id:"photo",onchange:()=>{const f=file.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const c=el("canvas",null,{width:160,height:160}),m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,160,160);URL.revokeObjectURL(url);S.photo=c.toDataURL("image/jpeg",.8);save();keep();after()};
+  img.onerror=()=>{msg.textContent="That file didn't open. Try a JPG or PNG."};img.src=url}});
+ w.append(r,el("p","Or use your own photo",{className:"dim"}),file,msg);return w}
+const BADGES=[["First steps","Finish a lesson",()=>Object.keys(S.path).length>=1],["On a roll","Finish 5 lessons",()=>Object.keys(S.path).length>=5],["Bookworm","Read 3 stories",()=>Object.keys(S.read).length>=3],["Streak star","3 day streak",()=>streak()>=3],["Collector","Own 3 shop items",()=>S.own.length>=3],["Word keeper","Get 25 items solid",()=>Object.values(S.srs||{}).filter(c=>c.box>=2).length>=25]];
+const prevProfile=profile;profile=function(){prevProfile();
+ const x=$("profile"),head=el("div",null,{className:"who"});head.append(face(S,80),el("h2",S.name));
+ const st=el("div",null,{className:"stats"});[[Object.values(S.days).reduce((a,b)=>a+b,0),"correct answers"],[Object.keys(S.path).length,"lessons done"],[Object.keys(S.read).length,"stories read"],[S.coins,"coins"]].forEach(([v,t])=>{const c=el("div",null,{className:"card"});c.append(el("p",v,{className:"big"}),el("p",t,{className:"dim"}));st.append(c)});
+ const badges=el("div",null,{className:"view"});BADGES.forEach(([n,d,ok])=>{const got=ok();const r=el("div",null,{className:"lesson badge"});r.append(el("span",(got?"★ ":"☆ ")+n),el("span",got?"Earned":d,{className:"dim"}));badges.append(r)});
+ x.prepend(head,st,el("h2","Badges"),badges,el("h2","Profile picture"),picker(profile));
+};
+const prevHome=home;home=function(){prevHome();const h=$("home").querySelector("h2"),r=el("button",null,{type:"button",className:"who",onclick:()=>{tab="me";draw();scrollTo(0,0)}});r.setAttribute("aria-label","Open your profile");h.before(r);r.append(face(S,56),h)};
+
+/* layered pixel avatar: cute and tough parts mix freely */
+const SKIN=["#ffe0c2","#f2c19a","#d99a6c","#b0744a","#85522f","#5a3620"];
+const HAIR=["#1d1512","#5a3418","#a8662c","#e8c15a","#c43d2b","#ff7fb0","#7b5cff","#2fb6c9","#e8e8ee"];
+const WEAR=["#ff7fb0","#c9246c","#1b1b22","#3d5afe","#2f8f5b","#d63a3a","#f4f4f8","#6b4a8f"];
+const BG=["#ffd6e6","#cde9ff","#e6d9ff","#d5f2df","#2a2d3a","#3a1520","#101014","#ffe7a8"];
+const STYLE=["Short","Long","Curly","Afro","Braids","Bun","Buzz","Mohawk","Spiky","Waves","Bald"];
+const CLOTHES=["Tee","Hoodie","Leather jacket","Dress","Overalls","Jersey","Suit","Sweater"];
+const ACC=["None","Bow","Flower","Cat ears","Heart glasses","Crown","Earrings","Glasses","Shades","Cap","Beanie","Headphones","Bandana","Chain","Beard"];
+const DEF={skin:2,hair:0,style:0,wear:2,clothes:1,acc:0,bg:1};
+function paint(a,size){
+ const c=el("canvas",null,{width:16,height:16});c.style.cssText=`width:${size}px;height:${size}px;image-rendering:pixelated;border-radius:50%;flex:none`;c.setAttribute("aria-hidden","true");
+ const g=c.getContext("2d"),r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const s=SKIN[a.skin],h=HAIR[a.hair],w=WEAR[a.wear],st=STYLE[a.style],cl=CLOTHES[a.clothes],ac=ACC[a.acc],ink="#1a1118";
+ r(BG[a.bg],0,0,16,16);
+ if(st==="Long")r(h,3,3,10,11);
+ if(st==="Braids"){[3,12].forEach(x=>{for(let y=4;y<15;y++)r(y%2?h:ink,x,y)})}
+ if(st==="Afro"){r(h,3,1,10,8);r(h,2,3,12,5);r(h,4,0,8,1)}
+ r(w,3,13,10,3);r(w,2,14,12,2);r(s,6,11,4,2);
+ if(cl==="Tee")r(s,7,13,2,1);
+ if(cl==="Hoodie"){r(w,4,11,2,3);r(w,10,11,2,3);r("#ffffff",7,13,1,2);r("#ffffff",9,13,1,2)}
+ if(cl==="Leather jacket"){r("#15151a",2,13,12,3);r(w,7,13,2,3);r("#9aa0ad",5,14);r("#9aa0ad",10,14)}
+ if(cl==="Dress"){r(s,3,13,2,1);r(s,11,13,2,1);r(s,6,13,4,1);r("#ffffff",5,15,6,1)}
+ if(cl==="Overalls"){r("#3f6fb5",5,14,6,2);r("#3f6fb5",5,13);r("#3f6fb5",10,13);r("#ffd24a",5,14);r("#ffd24a",10,14)}
+ if(cl==="Jersey"){r("#ffffff",2,14,1,2);r("#ffffff",13,14,1,2);r("#ffffff",7,14,2,2)}
+ if(cl==="Suit"){r("#20222b",2,13,12,3);r("#ffffff",6,13,4,2);r(w,7,13,2,3)}
+ if(cl==="Sweater"){for(let x=3;x<13;x+=2)r("#ffffff",x,14)}
+ r(s,4,3,8,8);r(s,5,11,6,1);r(s,3,6,1,2);r(s,12,6,1,2);
+ r(ink,6,7);r(ink,9,7);r("#a3434f",7,9,2,1);r("#f08a93",5,8);r("#f08a93",10,8);
+ if(st==="Short"||st==="Long"){r(h,4,2,8,2);r(h,3,3,1,3);r(h,12,3,1,3);r(h,4,4,3,1)}
+ if(st==="Curly"){r(h,4,2,8,2);[3,5,7,9,11].forEach(x=>r(h,x,1,1,1));r(h,3,2,1,5);r(h,12,2,1,5);[4,6,8,10].forEach(x=>r(h,x,4))}
+ if(st==="Afro")r(h,4,3,8,1);
+ if(st==="Braids"){r(h,4,2,8,2);r(ink,6,2,1,2);r(ink,9,2,1,2);r(h,3,3,1,2);r(h,12,3,1,2)}
+ if(st==="Bun"){r(h,6,0,4,2);r(h,4,2,8,2);r(h,3,3,1,3);r(h,12,3,1,3)}
+ if(st==="Buzz"){g.globalAlpha=.75;r(h,4,3,8,1);r(h,5,2,6,1);g.globalAlpha=1}
+ if(st==="Mohawk"){r(h,7,0,2,4);r(h,6,1,4,2)}
+ if(st==="Spiky"){r(h,4,2,8,2);[4,6,8,10].forEach(x=>r(h,x,1));r(h,5,0);r(h,9,0);r(h,3,3,1,2);r(h,12,3,1,2)}
+ if(st==="Waves"){r(h,4,2,8,2);[5,7,9].forEach(x=>r(ink,x,2));r(ink,6,3);r(ink,8,3);r(ink,10,3)}
+ if(ac==="Bow"){r("#ff4f93",9,1,2,3);r("#ff4f93",13,1,1,3);r("#ff4f93",11,2,2,1);r("#ff4f93",12,1,1,3)}
+ if(ac==="Flower"){r("#ffffff",11,1,3,1);r("#ffffff",12,0,1,3);r("#ffd24a",12,1)}
+ if(ac==="Cat ears"){[3,10].forEach(x=>{r(ink,x,1,3,2);r(ink,x+1,0);r("#ff8fbc",x+1,1)})}
+ if(ac==="Heart glasses"){[5,9].forEach(x=>{r("#e8206a",x,6);r("#e8206a",x+2,6);r("#e8206a",x,7,3,1);r("#e8206a",x+1,8)});r("#e8206a",8,7)}
+ if(ac==="Crown"){r("#ffd24a",5,1,6,2);[5,7,8,10].forEach(x=>r("#ffd24a",x,0));r("#d63a3a",7,2,2,1)}
+ if(ac==="Earrings"){r("#ffd24a",3,8);r("#ffd24a",12,8)}
+ if(ac==="Glasses"){[5,8].forEach(x=>{r(ink,x,6,3,1);r(ink,x,8,3,1);r(ink,x,7);r(ink,x+2,7)})}
+ if(ac==="Shades"){r(ink,4,6,8,1);r(ink,5,7,2,1);r(ink,9,7,2,1);r("#ffffff",5,7)}
+ if(ac==="Cap"){r("#1b1b22",4,1,8,3);r("#1b1b22",11,3,4,1);r("#d63a3a",7,2,2,1)}
+ if(ac==="Beanie"){r("#2b2f3a",4,0,8,4);r("#8b93a7",3,3,10,1)}
+ if(ac==="Headphones"){r("#1b1b22",4,1,8,1);r("#1b1b22",3,2,1,4);r("#1b1b22",12,2,1,4);r("#e8475f",2,5,2,4);r("#e8475f",12,5,2,4)}
+ if(ac==="Bandana"){r("#d63a3a",4,3,8,2);r("#d63a3a",12,4,2,3);r("#ffffff",6,3);r("#ffffff",9,4)}
+ if(ac==="Chain"){[[6,12],[7,13],[8,13],[9,12]].forEach(p=>r("#ffd24a",...p));r("#ffd24a",7,14,2,1)}
+ if(ac==="Beard"){r(h,4,9,1,2);r(h,11,9,1,2);r(h,5,10,6,2);r(h,6,9);r(h,9,9)}
+ return c}
+const oldFace=face;face=function(p,size){return !p.photo&&p.av?paint(p.av,size):oldFace(p,size)};
+function builder(after){
+ const a={...DEF,...S.av},w=el("div",null,{className:"view"});
+ const set=o=>{S.av={...a,...o};S.photo="";save();keep();after()};
+ const line=(label,k,list,color)=>{w.append(el("p",label,{className:"dim"}));const r=el("div",null,{className:"row"});list.forEach((v,n)=>{const b=btn(color?"":v,()=>set({[k]:n}),!!S.av&&a[k]===n,color?"swatch":"chip");if(color){b.style.background=v;b.setAttribute("aria-label",label+" "+(n+1))}r.append(b)});w.append(r)};
+ const pre=el("div",null,{className:"row"});pre.append(
+  btn("Cute look",()=>set({style:1,acc:1,clothes:3,wear:0,bg:0})),btn("Tough look",()=>set({style:7,acc:8,clothes:2,wear:5,bg:5})),
+  btn("Surprise me",()=>{const n=l=>Math.floor(Math.random()*l.length);set({skin:a.skin,hair:n(HAIR),style:n(STYLE),wear:n(WEAR),clothes:n(CLOTHES),acc:n(ACC),bg:n(BG)})}));
+ w.append(pre);line("Skin","skin",SKIN,1);line("Hair","style",STYLE);line("Hair color","hair",HAIR,1);line("Clothes","clothes",CLOTHES);line("Clothes color","wear",WEAR,1);line("Accessory","acc",ACC);line("Background","bg",BG,1);
+ return w}
+const oldPicker=picker;picker=function(after){const w=el("div",null,{className:"view"});w.append(paint({...DEF,...S.av},128),builder(after),el("h2","Icons and photos"),oldPicker(()=>{if(!S.photo)delete S.av;save();keep();after()}));w.firstChild.style.alignSelf="center";return w};
+/* tough extras: icons, shop items and a theme */
+Object.assign(PAL,{o:"#ff8a2a",d:"#3a3f4d",l:"#e8ebf2"});
+Object.assign(ART,{flame:["....r.....","....rr....","...rrr..r.","..rrorrrr.",".rrooorrr.",".roooooorr",".rooyyoorr",".rooyyyor.","..ooyyoo..","...oooo..."],
+skull:["..llllll..",".llllllll.","llllllllll","lkklllkkll","lkklllkkll","llllkkllll",".llllllll.","..llllll..","..lklkll..",".........."],
+bolt:[".....yyy..","....yyy...","...yyy....","..yyyyyy..",".....yyy..","....yyy...","...yy.....","..yy......","..y.......",".........."],
+crown:["..........","y...yy...y","yy..yy..yy","yyy.yy.yyy","yyyyyyyyyy","yyryyryyry","yyyyyyyyyy",".........."," .........",".........."]});
+ITEMS.push(["flame",35,"Flame","आग","aag"],["skull",45,"Skull","खोपड़ी","khopdi"],["bolt",35,"Lightning","बिजली","bijli"],["crown",80,"Crown","ताज","taaj"]);
+SKINS.push("shadow");
+
+/* sturdier speech: pick a real voice, fall back to reading the English-letter spelling, and say why if silent */
+const SY=window.speechSynthesis,ROMAN={};let voices=[],held=null;
+const loadVoices=()=>{voices=SY?SY.getVoices():[]};if(SY){loadVoices();SY.addEventListener&&SY.addEventListener("voiceschanged",loadVoices)}
+(function collect(){const add=(n,r)=>{if(n&&r)ROMAN[form(n)]=form(r)};
+ LANGS.forEach(l=>l.scenes.forEach(s=>s[1].forEach(x=>{add(x[0],x[1]);add(x[3],x[4])})));
+ Object.values(COURSE).forEach(us=>us.forEach(u=>[...u.w,...u.s].forEach(x=>add(x[0],x[1]))));
+ Object.values(STORIES).forEach(ss=>ss.forEach(s=>s.l.forEach(x=>add(x[1],x[2]))));
+ CHATS.forEach(s=>s[1].forEach(x=>{add(x[0],x[1]);add(x[3],x[4])}));
+ ITEMS.forEach(i=>add(i[3],i[4]))})();
+const toast=el("p","",{id:"toast",hidden:true});toast.setAttribute("role","status");document.body.append(toast);let tt;
+function tell(m){toast.textContent=m;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,7000)}
+say=function(text){
+ if(!SY||!window.SpeechSynthesisUtterance){tell("This app or browser can't play speech. Open the link in Safari or Chrome.");return}
+ if(!voices.length)loadVoices();
+ const code=L().code.toLowerCase(),match=voices.find(v=>v.lang.toLowerCase().replace("_","-")===code)||voices.find(v=>v.lang.toLowerCase().startsWith(code.slice(0,2)));
+ let words=text,fallback=false;
+ if(!match&&voices.length){const k=form(text),latin=ROMAN[k]||(/^[\x00-ɏ]+$/.test(k)?k:"");if(latin){words=latin;fallback=true}}
+ const u=held=new SpeechSynthesisUtterance(words);u.rate=.85;u.volume=1;
+ if(match){u.voice=match;u.lang=match.lang}else u.lang=fallback?"en-US":L().code;
+ let began=false;u.onstart=()=>{began=true;if(fallback)tell("No "+L().name+" voice on this device, so an English voice is reading it. Add a "+L().name+" voice in your device's speech settings for real pronunciation.")};
+ u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")tell("Audio didn't play ("+e.error+"). Check your volume, then tap Play again.")};
+ const go=()=>{SY.speak(u);SY.resume()};
+ if(SY.speaking||SY.pending){SY.cancel();setTimeout(go,80)}else go();
+ setTimeout(()=>{if(!began&&held===u)tell("No sound yet? Turn up the volume, turn off silent mode, and open the link in Safari or Chrome.")},2500)};
+const soundProfile=profile;profile=function(){soundProfile();$("profile").append(btn("Test sound",()=>say(LANGS[S.lang].scenes[0][1][0][0])))};
+
+
+/* main menu with device-only profiles (no passwords, nothing leaves this browser) */
+const PKEY=KEY+"-profiles";let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||"{}")}catch(e){}
+function keep(){if(!S.name||!S.onboarded)return;S.id=S.id||String(Date.now());P[S.id]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
+function load(data){keep();Object.keys(S).forEach(k=>delete S[k]);
+ Object.assign(S,{lang:0,scene:0,mode:"Learn",special:false,fem:false,known:{},notes:[],done:{},name:"",goal:10,why:"",skin:MINE?"lily":"auto",days:{},coins:30,own:[],recent:[],path:{},read:{},srs:{},lilyv:1},JSON.parse(JSON.stringify(data)));
+ run=paused=story=talk=null;tab="home";step=0;
+ const r=S.resume;if(r){paused=r.run||null;tab=r.tab&&r.tab!=="lesson"?r.tab:"home"}
+ save();draw()}
+const menu=el("div",null,{id:"menu"});document.body.append(menu);
+const sky=el("div",null,{className:"sky"});sky.setAttribute("aria-hidden","true");
+if(MINE){["lily","ice","heart","lily","can","lily","star","lily"].forEach((n,k)=>{const s=sprite(n,n==="lily"?64:40);s.className="float";s.style.cssText+=`;left:${[4,78,12,80,6,62,45,32][k]}%;top:${[8,14,72,68,42,88,3,90][k]}%;animation-delay:${-k*.8}s`;sky.append(s)})}
+else["नमस्ते","Hola","Bonjour","こんにちは","안녕","Namaste","¡Qué tal!","Salut"].forEach((w,k)=>{const s=el("span",w,{className:"float"});s.style.cssText=`left:${[6,70,10,62,4,72,38,34][k]}%;top:${[7,13,76,82,40,48,3,91][k]}%;animation-delay:${-k*.8}s`;sky.append(s)});
+const box=el("div",null,{className:"mbox"});menu.append(sky,box);
+function close(){menu.hidden=true;draw();scrollTo(0,0)}
+function screen(view){box.textContent="";menu.hidden=false;
+ const title=el("h1",MINE?"Lily Garden":"Bolo"),sub=el("p",MINE?"Bolo, made just for Drew":"Speak it. Don't just study it.");
+ box.append(title,sub);
+ if(MINE)box.append(row(["heart","lily","heart"],52));
+ const back=()=>box.append(btn("Back",()=>screen("main")));
+ if(view==="main"){
+  if(S.name&&S.onboarded){const b=btn("",close,null,"go who");b.append(face(S,40),el("span","Continue as "+S.name));box.append(b)}
+  box.append(btn("Get started",()=>{if(S.onboarded)load({});close()},null,S.onboarded?"":"go"),btn("Sign up",()=>screen("up")),btn("Sign in",()=>screen("in")))}
+ if(view==="up"){const f=el("form",null,{className:"view"}),inp=el("input",null,{id:"newname",maxLength:24,required:true,placeholder:"Pick a profile name"}),msg=el("p","");
+  f.append(inp,el("button","Create profile",{className:"go"}),msg);f.onsubmit=e=>{e.preventDefault();const n=inp.value.trim();if(!n)return;keep();
+   if(Object.values(P).some(p=>p.name.toLowerCase()===n.toLowerCase())){msg.textContent="That name is taken. Try Sign in.";return}
+   load({name:n,id:String(Date.now())});screen("pic")};box.append(f,el("p","Saved on this device only. No password needed."));back()}
+ if(view==="pic"){box.append(el("p","Build your avatar"),picker(()=>screen("pic")),btn("Continue",close,null,"go"))}
+ if(view==="in"){keep();const list=Object.values(P);
+  if(!list.length)box.append(el("p","No profiles on this device yet. Choose Sign up to make one."));
+  list.forEach(p=>{const b=btn("",()=>{if(p.id!==S.id)load(p);close()},null,"who");b.append(face(p,40),el("span",p.name));box.append(b)});back()}
+}
+const baseProfile=profile;profile=function(){baseProfile();$("profile").append(btn("Main menu",()=>screen("main")))};
+addEventListener("click",()=>setTimeout(keep,0));addEventListener("submit",()=>setTimeout(keep,0));
+screen("main");draw();
+
+
+</script>
+
+</body></html>
