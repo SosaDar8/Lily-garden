@@ -92,6 +92,8 @@ nav{gap:4px!important;padding-inline:8px!important}nav button{padding-inline:2px
 .bloom{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;padding:0}.bloom.current{border:4px solid var(--accent);animation:bob 3s ease-in-out infinite}
 .voice{gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}summary{font-weight:800;cursor:pointer;padding:6px 0}
 @media (prefers-reduced-motion:reduce){.bloom.current{animation:none}}
+.meter{display:inline-flex;gap:3px;flex:none;align-self:center}.meter i{width:14px;height:7px;border-radius:2px;border:1px solid currentColor}.meter i.on{background:currentColor}
+.bloom .meter{display:none}
 </style>
 <main>
 <header><img class="logo" src="apple-touch-icon.png" alt=""><div><h1>Bolo Drew edition</h1><p class="dim">Pixel Hinglish for real conversations with her.</p></div></header>
@@ -259,9 +261,9 @@ function lesson(){
  if(run.showTip){c.append(el("h2","Before you start"),el("p",run.tip),btn("Start",()=>{run.showTip=false;lesson()},null,"go"));return}
  const e=run.q[run.at];
  if(!e){const acc=run.tries?Math.round(run.right/run.tries*100):100;if(run.n>=0){S.path=S.path||{};S.path[L().name+run.n]=1;save()}
-  c.append(el("h2","Lesson complete"),el("p","+"+run.xp+" XP",{className:"big"}),el("p",acc+"% right. Missed items will come back in Review."),btn("Continue",()=>{tab="home";draw()},null,"go"));return}
- if(e.stage&&run.stage!==e.stage){c.append(el("p","Stage "+e.stage+" of 4",{className:"dim"}),el("h2",STAGES[e.stage-1]),el("progress",null,{max:4,value:e.stage}),btn("Go",()=>{run.stage=e.stage;lesson()},null,"go"));return}
- if(e.stage)c.append(el("p","Stage "+e.stage+" · "+STAGES[e.stage-1],{className:"dim"}));
+  c.append(el("h2",run.quarter&&run.quarter<4?"Quarter "+run.quarter+" of 4 done":"Lesson complete"),el("p","+"+run.xp+" XP",{className:"big"}),el("p",acc+"% right. Missed items will come back in Review."),btn("Continue",()=>{tab="home";draw()},null,"go"));return}
+ if(e.stage&&run.stage!==e.stage){c.append(el("p","Quarter "+e.stage+" of 4",{className:"dim"}),el("h2",STAGES[e.stage-1]),el("progress",null,{max:4,value:e.stage}),btn("Go",()=>{run.stage=e.stage;lesson()},null,"go"));return}
+ if(e.stage)c.append(el("p","Quarter "+e.stage+" · "+STAGES[e.stage-1],{className:"dim"}));
  const it=e.it,pool=run.n>=0?seenItems(run.n):every(),next=()=>{run.at++;lesson();scrollTo(0,0)};
  const done=(ok,ans)=>{run.tries++;if(e.k!=="match")grade(it,ok);
   if(ok){run.right++;run.combo++;run.xp+=10;tick();save()}else{run.combo=0;const times=e.times||0;if(times<(e.stage===4?3:1)){let j=run.at+1;while(j<run.q.length&&run.q[j].stage===e.stage)j++;run.q.splice(j,0,{...e,times:times+1})}}
@@ -320,7 +322,7 @@ start=function(n){
  mix(u.s).slice(0,m==="Challenge"?2:1).forEach(s=>add("speak",s));
  begin(q,n,u.tip);run.title=u.t;
 };
-const oldLesson=lesson;lesson=function(){const n=run.n;if(!run.q[run.at]&&!run.showTip){if(n>=0){S.path[L().name+run.title]=1;if(!run.paid){run.paid=1;S.coins+=10}save()}run.n=-1;oldLesson();run.n=n;return}oldLesson()};
+const oldLesson=lesson;lesson=function(){const n=run.n;if(!run.q[run.at]&&!run.showTip){finishRun();run.n=-1;oldLesson();run.n=n;return}oldLesson()};
 /* pixel art */
 const PAL={p:"#ff7fb0",P:"#d93b7a",w:"#fff7fa",y:"#ffd24a",g:"#4fae6b",b:"#a8683c",c:"#f2c48d",k:"#3a2038",s:"#b9c2d6",r:"#e8475f"};
 const ART={lily:["....pp....","...pwwp...","pp.pwwp.pp","pwwpwwpwwp",".pwwyywwp.","..pwyywp..",".pwwpgwwp.","pwp.g..pwp","....g.g...","....gg...."],
@@ -379,6 +381,15 @@ start=function(n){
  mix(u.s).slice(0,1).forEach(s=>add(4,"speak",s));
  begin(q,n,u.tip);run.title=u.t;run.v=2;
 };
+/* each round is one quarter of a lesson; four quarters finish it */
+S.quarters=S.quarters||{};
+const quarters=t=>S.path[L().name+t]?4:((S.quarters||{})[L().name+t]||0);
+const fullStart=start;start=function(n){fullStart(n);const part=Math.min(4,quarters(run.title)+1);
+ run.q=run.q.filter(e=>e.stage===part);run.total=run.q.length;run.quarter=part;run.v=3;lesson()};
+function finishRun(){if(run.n<0||run.paid)return;run.paid=1;const k=L().name+run.title;S.quarters=S.quarters||{};
+ S.quarters[k]=Math.max(quarters(run.title),run.quarter);if(S.quarters[k]>=4)S.path[k]=1;S.coins+=10;save()}
+function meter(t){const m=el("span",null,{className:"meter"});m.setAttribute("aria-label",quarters(t)+" of 4 quarters done");for(let k=0;k<4;k++)m.append(el("i",null,{className:k<quarters(t)?"on":""}));return m}
+const quarterHome=home;home=function(){quarterHome();[...$("home").querySelectorAll("button.node")].forEach((b,k)=>b.append(meter(units()[k].t)))};
 
 const STORIES={"Hindi": [{"t": "Lilies for her", "l": [["Drew", "यह फूल तुम्हारे लिए हैं।", "Yeh phool tumhare liye hain.", "These flowers are for you."], ["Her", "लिली! मुझे बहुत पसंद है।", "Lily! Mujhe bahut pasand hai.", "Lilies! I really like them."], ["Drew", "और आइसक्रीम भी।", "Aur ice cream bhi.", "And ice cream too."], ["Her", "और रेड बुल?", "Aur Red Bull?", "And a Red Bull?"], ["Drew", "हाँ, ज़रूर।", "Haan, zaroor.", "Yes, of course."], ["Her", "तुम सबसे अच्छे हो।", "Tum sabse acche ho.", "You're the best."]], "q": [["1", "What did Drew bring first?", "Flowers", "A book", "Tea"], ["4", "Did Drew bring a Red Bull?", "Yes", "No", "He forgot"]]}, {"t": "The last mango", "l": [["Meera", "यह आखिरी आम है।", "Yeh aakhiri aam hai.", "This is the last mango."], ["Ravi", "मुझे आम बहुत पसंद है।", "Mujhe aam bahut pasand hai.", "I really like mango."], ["Meera", "मुझे भी!", "Mujhe bhi!", "Me too!"], ["Ravi", "तो आधा-आधा?", "Toh aadha-aadha?", "So half and half?"], ["Meera", "ठीक है। अरे, आम कहाँ है?", "Theek hai. Arre, aam kahan hai?", "Okay. Hey, where is the mango?"], ["Dadi", "बहुत अच्छा था!", "Bahut accha tha!", "It was very good!"]], "q": [["1", "What does Ravi like?", "Mango", "Tea", "Ice cream"], ["5", "Who ate the mango?", "Grandma", "Ravi", "Meera"]]}, {"t": "Wrong bus", "l": [["Arjun", "माफ़ करना, यह बस घर जाती है?", "Maaf karna, yeh bus ghar jaati hai?", "Excuse me, does this bus go home?"], ["Driver", "किसके घर?", "Kiske ghar?", "Whose home?"], ["Arjun", "मेरे घर!", "Mere ghar!", "My home!"], ["Driver", "आपका घर कहाँ है?", "Aapka ghar kahan hai?", "Where is your home?"], ["Arjun", "मुझे नींद आ रही है। मुझे याद नहीं।", "Mujhe neend aa rahi hai. Mujhe yaad nahi.", "I'm sleepy. I don't remember."], ["Driver", "पहले चाय पियो।", "Pehle chai piyo.", "Drink tea first."]], "q": [["2", "Where does Arjun want to go?", "Home", "To work", "To a shop"], ["5", "What does the driver suggest?", "Drinking tea", "Walking", "Sleeping"]]}, {"t": "Rain and chai", "l": [["Sana", "बाहर बारिश हो रही है।", "Bahar baarish ho rahi hai.", "It's raining outside."], ["Kabir", "तो चाय बनाएँ?", "Toh chai banayein?", "So shall we make tea?"], ["Sana", "हाँ! लेकिन दूध नहीं है।", "Haan! Lekin doodh nahi hai.", "Yes! But there is no milk."], ["Kabir", "मैं दुकान जाता हूँ।", "Main dukaan jaata hoon.", "I'll go to the shop."], ["Sana", "छाता ले जाओ।", "Chhaata le jao.", "Take an umbrella."], ["Kabir", "मैं वापस आ गया। दूध भूल गया!", "Main wapas aa gaya. Doodh bhool gaya!", "I'm back. I forgot the milk!"]], "q": [["2", "What is missing?", "Milk", "Tea", "Water"], ["5", "What did Kabir forget?", "The milk", "The umbrella", "His phone"]]}]};
 let story=null;S.read=S.read||{};
@@ -406,7 +417,7 @@ function snapshot(){
  const fin=!run||(!run.showTip&&run.at>=run.q.length);
  let r=fin?null:{...run,lang:S.lang};
  if(r&&tab==="lesson"&&$("lesson").querySelector(".fb"))r.at++;
- if(r&&r.at>=r.q.length){if(r.n>=0){S.path[L().name+r.title]=1;S.coins+=10;run.n=-1;run.at=run.q.length}r=null}
+ if(r&&r.at>=r.q.length){if(r.n>=0){finishRun();run.n=-1;run.at=run.q.length}r=null}
  if(run)paused=r;
  S.resume={tab,lang:S.lang,run:paused,
   story:story&&{t:story.s.t,at:story.at,answered:story.answered,miss:story.miss,end:story.end},
@@ -418,7 +429,7 @@ const baseHome=home;home=function(){baseHome();
  const b=btn("Continue where you left off: "+(paused.title||"Review"),()=>{run={...paused};tab="lesson";draw();scrollTo(0,0)},null,"go");
  $("home").querySelector("h2").after(b)};
 (()=>{const r=S.resume;if(!r||!S.onboarded)return;
- paused=r.run&&(r.run.v===2||r.run.n<0)?r.run:null;
+ paused=r.run&&(r.run.v===3||r.run.n<0)?r.run:null;
  if(r.lang===S.lang){
   if(r.story){const s=STORIES[L().name].find(s=>s.t===r.story.t);if(s)story={...r.story,s}}
   if(r.talk){const s=chats().find(s=>s[0]===r.talk.t);if(s)talk={...r.talk,s}}
@@ -559,7 +570,7 @@ const listHome=home;home=function(){listHome();const h=$("home"),nodes=[...h.que
  nodes.forEach((b,k)=>{const u=units()[k];if(AREAS[u.t])map.append(el("h2",AREAS[u.t],{className:"area"}));
   const fin=S.path[L().name+u.t],cur=b.classList.contains("go");const w=el("div",null,{className:"stop"});w.style.setProperty("--x",off[k%4]/90);
   b.className="bloom"+(cur?" current":"");b.textContent="";b.setAttribute("aria-label",u.t+(fin?", done":cur?", start":", locked"));b.append(sprite(fin?"lily":"bud",52));
-  w.append(b,el("span",u.t+(fin?" ✓":cur?" · Start":"")));map.append(w);
+  w.append(b,el("span",u.t+(fin?" ✓":cur?" · Start":"")),meter(u.t));map.append(w);
   if(k%4===3){const n=(k-3)/4,st=STORIES[L().name][n%STORIES[L().name].length];const c=btn("Checkpoint story: "+st.t,()=>{story={s:st,at:0,miss:0};tab="stories";draw();scrollTo(0,0)},null,"checkpoint");c.disabled=!fin;map.append(c)}})};
 /* her voice: add recordings, and Play uses them */
 const VKEY=KEY+"-voice";let VOICE={};try{VOICE=JSON.parse(localStorage.getItem(VKEY)||"{}")}catch(e){}
@@ -579,7 +590,7 @@ function keep(){if(!S.name||!S.onboarded)return;S.id=S.id||String(Date.now());P[
 function load(data){keep();Object.keys(S).forEach(k=>delete S[k]);
  Object.assign(S,{lang:0,scene:0,mode:"Learn",special:false,fem:false,known:{},notes:[],done:{},name:"",goal:10,why:"",skin:MINE?"lily":"auto",days:{},coins:30,own:[],recent:[],path:{},read:{},srs:{},lilyv:1},JSON.parse(JSON.stringify(data)));
  run=paused=story=talk=null;tab="home";step=0;
- const r=S.resume;if(r){paused=r.run&&(r.run.v===2||r.run.n<0)?r.run:null;tab=r.tab&&r.tab!=="lesson"?r.tab:"home"}
+ const r=S.resume;if(r){paused=r.run&&(r.run.v===3||r.run.n<0)?r.run:null;tab=r.tab&&r.tab!=="lesson"?r.tab:"home"}
  save();draw()}
 const menu=el("div",null,{id:"menu"});document.body.append(menu);
 const sky=el("div",null,{className:"sky"});sky.setAttribute("aria-hidden","true");
